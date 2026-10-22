@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="KikinJuega: La Aventura. Un juego de plataformas fan del canal de YouTube @KikinJuega_YT.">
+<title>KikinJuega: La Aventura</title>
+<style>
+:root {
+  --bg: #0d0d10;
+  --panel: rgba(16, 16, 24, 0.94);
+  --panel2: #1d1d2a;
+  --line: #000;
+  --text: #ffffff;
+  --muted: #b9b9c8;
+  --red: #ff2b2b;
+  --green: #3ddc5a;
+  --yellow: #ffd23f;
+  --cyan: #4ee6e6;
+  --tb: 64px;
+  --ta: 0.6;
+  --font: "Trebuchet MS", Verdana, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas#game { position: fixed; inset: 0; width: 100vw; height: 100vh; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+img.px, canvas.px { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* ---------- Botones ---------- */
+.btn {
+  font: 800 clamp(13px, 3.6vh, 18px) var(--font); letter-spacing: 0.5px; text-transform: uppercase; color: #fff;
+  background: #2a2a3a; border: 3px solid var(--line); border-radius: 10px; padding: 0.55em 1em; cursor: pointer;
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 0 #000;
+  transition: transform 0.06s, filter 0.1s; white-space: nowrap;
+}
+.btn:active { transform: translateY(2px) scale(0.98); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.35), 0 1px 0 #000; }
+.btn:hover { filter: brightness(1.12); }
+.btn.primary { background: var(--red); }
+.btn.green { background: #22a347; }
+.btn.yt { background: #c4161c; }
+.btn.small { font-size: clamp(11px, 3vh, 14px); padding: 0.4em 0.8em; }
+.btn.big { font-size: clamp(16px, 5vh, 24px); padding: 0.5em 1.2em; }
+.btn:disabled { filter: grayscale(0.8) brightness(0.7); cursor: default; }
+.row { display: flex; gap: 8px; }
+.row > .btn { flex: 1; }
+
+/* ---------- Pantallas ---------- */
+#screens { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+.screen { position: absolute; inset: 0; display: none; pointer-events: auto; padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.screen.on { display: flex; flex-direction: column; animation: fadein 0.18s ease-out; }
+.screen.dim { background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
+.screen.menu-bg { background: linear-gradient(90deg, rgba(8,8,12,0.88) 0%, rgba(8,8,12,0.55) 55%, rgba(8,8,12,0.75) 100%); }
+.screen.solid { background: rgba(10,10,16,0.92); }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.title-wrap { flex: 1; display: flex; align-items: center; justify-content: space-around; gap: 16px; min-height: 0; }
+.brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
+#logo-avatar { width: clamp(70px, 24vh, 130px); height: clamp(70px, 24vh, 130px); border-radius: 50%; box-shadow: 0 0 0 4px #000, 0 0 24px rgba(255,40,40,0.45); animation: bob 3s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-5px) rotate(-2deg); } }
+h1.logo { margin: 0.12em 0 0; font-size: clamp(30px, 12vh, 64px); line-height: 1; color: #5dff6a; letter-spacing: 1px;
+  text-shadow: 3px 3px 0 #0a4a14, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 0 18px rgba(93,255,106,0.45); }
+.logo-sub { font-weight: 900; font-size: clamp(13px, 4.5vh, 22px); letter-spacing: 6px; text-shadow: 2px 2px 0 #000; }
+.tagline { color: var(--yellow); font-weight: 800; font-size: clamp(12px, 3.6vh, 18px); margin-top: 2px; text-shadow: 2px 2px 0 #000; }
+.wallet { margin-top: 8px; background: rgba(0,0,0,0.55); border: 2px solid #000; border-radius: 20px; padding: 4px 12px; font-size: clamp(12px, 3.5vh, 17px); display: inline-flex; align-items: center; gap: 6px; }
+.subicon { width: 1.3em; height: 1.05em; image-rendering: pixelated; vertical-align: -0.15em; }
+nav.menu { display: flex; flex-direction: column; gap: clamp(5px, 1.6vh, 10px); width: min(330px, 44vw); }
+.foot { text-align: center; color: var(--muted); font-size: clamp(9px, 2.6vh, 12px); text-shadow: 1px 1px 0 #000; }
+
+header.bar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+header.bar h2 { margin: 0; flex: 1; font-size: clamp(18px, 6vh, 28px); text-shadow: 2px 2px 0 #000; }
+.pill { background: rgba(0,0,0,0.6); border: 2px solid #000; border-radius: 16px; padding: 3px 10px; font-weight: 800; font-size: clamp(11px, 3.2vh, 15px); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.scroll { flex: 1; overflow-y: auto; overflow-x: hidden; min-height: 0; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-bottom: 8px; }
+
+/* Niveles */
+.world { margin-bottom: 10px; }
+.world h3 { margin: 4px 0 6px; font-size: clamp(13px, 4vh, 18px); color: var(--yellow); text-shadow: 2px 2px 0 #000; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.card { position: relative; background: var(--panel2); border: 3px solid #000; border-radius: 12px; padding: 8px 10px; text-align: left; color: #fff; font-family: var(--font); cursor: pointer; box-shadow: 0 3px 0 #000; min-height: 74px; }
+.card:active { transform: translateY(2px); }
+.card .num { font-weight: 900; font-size: clamp(16px, 5vh, 24px); }
+.card .nm { font-size: clamp(11px, 3vh, 14px); color: var(--muted); font-weight: 700; }
+.card .dias { margin-top: 4px; display: flex; gap: 3px; align-items: center; }
+.card .dias img { width: 16px; height: 15px; }
+.card .dias img.off { opacity: 0.2; }
+.card .best { position: absolute; right: 8px; top: 8px; font-size: 11px; color: var(--green); font-weight: 800; }
+.card.w1 { background: linear-gradient(160deg, #2f6a2a, #1d2a1d); }
+.card.w2 { background: linear-gradient(160deg, #3a3346, #1a1622); }
+.card.w3 { background: linear-gradient(160deg, #4a2240, #1a0e18); }
+.card.locked { filter: grayscale(1) brightness(0.55); cursor: default; }
+.card.locked::after { content: "BLOQUEADO"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; letter-spacing: 2px; color: #fff; background: rgba(0,0,0,0.45); border-radius: 9px; }
+
+/* Tienda */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.skin { background: var(--panel2); border: 3px solid #000; border-radius: 12px; padding: 8px; display: flex; gap: 8px; align-items: center; box-shadow: 0 3px 0 #000; }
+.skin.eq { border-color: var(--green); }
+.skin canvas { width: 40px; height: 60px; flex: none; background: rgba(255,255,255,0.06); border-radius: 6px; }
+.skin .info { flex: 1; min-width: 0; }
+.skin .nm { font-weight: 900; font-size: 13px; }
+.skin .ds { font-size: 11px; color: var(--muted); line-height: 1.2; margin: 2px 0 5px; }
+.skin .btn { font-size: 11px; padding: 0.35em 0.6em; width: 100%; white-space: normal; line-height: 1.15; }
+
+/* Logros */
+.ach { display: flex; align-items: center; gap: 10px; background: var(--panel2); border: 3px solid #000; border-radius: 12px; padding: 7px 10px; margin-bottom: 6px; }
+.ach .ic { width: 34px; height: 34px; flex: none; border-radius: 8px; background: #333; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #777; border: 2px solid #000; }
+.ach.done .ic { background: linear-gradient(#ffe066, #d89a00); color: #6a4300; }
+.ach .tx { flex: 1; min-width: 0; }
+.ach .nm { font-weight: 900; font-size: 13px; }
+.ach .ds { font-size: 11px; color: var(--muted); }
+.ach .bar { height: 5px; background: #000; border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.ach .bar i { display: block; height: 100%; background: var(--green); }
+.ach .rw { font-weight: 900; font-size: 12px; color: var(--yellow); white-space: nowrap; }
+.ach:not(.done) .nm { color: #ddd; }
+
+/* Ajustes */
+.settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.set { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel2); border: 3px solid #000; border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 14px; }
+.switch { width: 54px; height: 28px; border-radius: 16px; border: 3px solid #000; background: #555; position: relative; cursor: pointer; flex: none; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left 0.12s; }
+.switch.on { background: var(--green); }
+.switch.on::after { left: 28px; }
+.seg { display: flex; border: 3px solid #000; border-radius: 10px; overflow: hidden; }
+.seg button { font: 800 12px var(--font); color: #fff; background: #333; border: 0; padding: 6px 9px; cursor: pointer; }
+.seg button.on { background: var(--red); }
+input[type=range] { width: 120px; accent-color: var(--green); }
+.help { grid-column: 1 / -1; font-size: 12px; color: var(--muted); line-height: 1.45; background: rgba(0,0,0,0.35); border-radius: 10px; padding: 8px 12px; }
+.help b { color: #fff; }
+
+/* Paneles */
+.panel { background: var(--panel); border: 3px solid #000; border-radius: 16px; padding: clamp(10px, 3vh, 20px) clamp(14px, 4vw, 28px); box-shadow: 0 0 0 3px rgba(255,255,255,0.08), 0 10px 40px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: clamp(6px, 1.8vh, 10px); align-items: stretch; min-width: min(360px, 90vw); max-width: 94vw; max-height: 100%; overflow-y: auto; text-align: center; }
+.panel h2 { margin: 0; font-size: clamp(20px, 7vh, 34px); text-shadow: 3px 3px 0 #000; color: var(--yellow); }
+.panel p { margin: 0; color: var(--muted); font-size: clamp(12px, 3.5vh, 15px); line-height: 1.35; }
+.panel .big-dias { display: flex; justify-content: center; gap: 12px; }
+.panel .big-dias img { width: 38px; height: 35px; }
+.panel .big-dias img.off { opacity: 0.15; }
+.panel .big-dias img.got { animation: pop 0.5s ease-out both; }
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: clamp(12px, 3.4vh, 15px); text-align: left; }
+.stats span { color: var(--muted); }
+.stats b { text-align: right; }
+.badge { display: inline-block; align-self: center; background: var(--green); color: #002a08; font-weight: 900; padding: 3px 12px; border-radius: 12px; border: 2px solid #000; font-size: 13px; }
+.badge.gold { background: var(--yellow); color: #3a2a00; }
+.popup-icon { align-self: center; width: 64px; height: 64px; image-rendering: pixelated; }
+
+/* HUD y controles */
+#btn-pause { position: fixed; z-index: 6; top: max(8px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 44px; height: 44px; border-radius: 12px; border: 3px solid #000; background: rgba(20,20,30,0.6); color: #fff; font: 900 18px var(--font); display: none; cursor: pointer; }
+#btn-pause.show { display: block; }
+#touch { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none; }
+#touch.show { display: block; }
+.pad { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); }
+.pad-l { left: max(18px, env(safe-area-inset-left)); width: calc(var(--tb) * 2.2); height: calc(var(--tb) * 2); }
+.pad-r { right: max(18px, env(safe-area-inset-right)); width: calc(var(--tb) * 2.55); height: calc(var(--tb) * 2.25); }
+.tb { pointer-events: auto; position: absolute; width: var(--tb); height: var(--tb); border-radius: 50%; border: 3px solid rgba(255,255,255,0.85); background: rgba(15,15,25,0.5); color: #fff; opacity: var(--ta); display: flex; align-items: center; justify-content: center; font: 900 calc(var(--tb) * 0.2) var(--font); touch-action: none; padding: 0; box-shadow: 0 3px 0 rgba(0,0,0,0.5); }
+.tb svg { width: 46%; height: 46%; fill: #fff; }
+.tb.on { background: rgba(255,255,255,0.4); transform: scale(0.93); }
+.tb.hide { display: none; }
+.tb[data-act=left] { left: 0; bottom: 0; }
+.tb[data-act=right] { left: calc(var(--tb) * 1.15); bottom: 0; }
+.tb[data-act=down] { left: calc(var(--tb) * 0.65); bottom: calc(var(--tb) * 1.12); width: calc(var(--tb) * 0.78); height: calc(var(--tb) * 0.78); }
+.tb[data-act=jump] { right: 0; bottom: 0; width: calc(var(--tb) * 1.22); height: calc(var(--tb) * 1.22); border-color: #7dff8a; }
+.tb[data-act=dash] { right: calc(var(--tb) * 1.36); bottom: 0; border-color: #ffb45a; }
+.tb[data-act=fire] { right: calc(var(--tb) * 0.75); bottom: calc(var(--tb) * 1.36); border-color: #ff5a5a; background: rgba(120,0,0,0.5); }
+
+#toasts { position: fixed; z-index: 20; top: 8px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; pointer-events: none; align-items: center; }
+.toast { background: rgba(10,10,16,0.95); border: 3px solid var(--yellow); border-radius: 12px; padding: 6px 14px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,0.5); animation: tin 0.3s ease-out; transition: opacity 0.4s, transform 0.4s; }
+.toast b { color: var(--yellow); font-size: 14px; }
+.toast span { font-size: 12px; color: #fff; }
+.toast.out { opacity: 0; transform: translateY(-12px); }
+@keyframes tin { from { transform: translateY(-20px); opacity: 0; } }
+
+#rotate { position: fixed; inset: 0; z-index: 30; background: #0d0d10; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; }
+#rotate.show { display: flex; }
+#rotate .phone { width: 60px; height: 100px; border: 5px solid #fff; border-radius: 12px; animation: rot 2s ease-in-out infinite; }
+@keyframes rot { 40%, 60% { transform: rotate(-90deg); } }
+#rotate b { font-size: 22px; color: var(--yellow); }
+
+@media (max-height: 360px) {
+  .card { min-height: 60px; padding: 5px 8px; }
+  .panel { gap: 5px; }
+}
+@media (max-width: 640px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .card .nm { display: none; }
+}
+@media (orientation: portrait) {
+  .title-wrap { flex-direction: column; justify-content: center; }
+  nav.menu { width: min(330px, 86vw); }
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button id="btn-pause" aria-label="Pausa">II</button>
+
+<div id="touch">
+  <div class="pad pad-l">
+    <button class="tb" data-act="left" aria-label="Izquierda"><svg viewBox="0 0 10 10"><path d="M7 1 L2 5 L7 9 Z"/></svg></button>
+    <button class="tb" data-act="right" aria-label="Derecha"><svg viewBox="0 0 10 10"><path d="M3 1 L8 5 L3 9 Z"/></svg></button>
+    <button class="tb hide" data-act="down" aria-label="Golpe al suelo"><svg viewBox="0 0 10 10"><path d="M1 3 L5 8 L9 3 Z"/></svg></button>
+  </div>
+  <div class="pad pad-r">
+    <button class="tb hide" data-act="fire" aria-label="Láser">LÁSER</button>
+    <button class="tb hide" data-act="dash" aria-label="Dash">DASH</button>
+    <button class="tb" data-act="jump" aria-label="Saltar"><svg viewBox="0 0 10 10"><path d="M1 7 L5 2 L9 7 Z"/></svg></button>
+  </div>
+</div>
+
+<div id="screens">
+  <section id="scr-title" class="screen menu-bg">
+    <div class="title-wrap">
+      <div class="brand">
+        <canvas id="logo-avatar" class="px" width="128" height="128"></canvas>
+        <h1 class="logo">KikinJuega</h1>
+        <div class="logo-sub">LA AVENTURA</div>
+        <div class="tagline">¡Escapa de Verity!</div>
+        <div class="wallet"><img class="subicon px" data-icon="sub" alt=""><b id="title-subs">0</b> subs</div>
+      </div>
+      <nav class="menu">
+        <button class="btn primary big" data-ui="play">▶ JUGAR</button>
+        <button class="btn" data-ui="levels">NIVELES</button>
+        <button class="btn" data-ui="endless">MODO INFINITO</button>
+        <div class="row"><button class="btn" data-ui="shop">TIENDA</button><button class="btn" data-ui="ach">LOGROS</button></div>
+        <div class="row"><button class="btn" data-ui="settings">AJUSTES</button><button class="btn yt" data-ui="channel">CANAL ▶</button></div>
+      </nav>
+    </div>
+    <div class="foot">Juego fan del canal de YouTube <b>@KikinJuega_YT</b> · v1.0</div>
+  </section>
+
+  <section id="scr-levels" class="screen solid">
+    <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>NIVELES</h2><span class="pill" id="lv-dias"></span></header>
+    <div class="scroll" id="lv-list"></div>
+  </section>
+
+  <section id="scr-shop" class="screen solid">
+    <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>TIENDA DE SKINS</h2><span class="pill"><img class="subicon px" data-icon="sub" alt=""><b id="shop-subs">0</b></span></header>
+    <div class="scroll"><div class="grid" id="shop-grid"></div></div>
+  </section>
+
+  <section id="scr-ach" class="screen solid">
+    <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>LOGROS</h2><span class="pill" id="ach-count"></span></header>
+    <div class="scroll" id="ach-list"></div>
+  </section>
+
+  <section id="scr-settings" class="screen solid">
+    <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>AJUSTES</h2></header>
+    <div class="scroll"><div class="settings" id="set-list"></div></div>
+  </section>
+
+  <section id="scr-pause" class="screen dim">
+    <div class="panel">
+      <h2>PAUSA</h2>
+      <p id="pause-info"></p>
+      <button class="btn primary" data-ui="resume">CONTINUAR</button>
+      <button class="btn" data-ui="restart">REINICIAR</button>
+      <div class="row"><button class="btn" data-ui="settings-pause">AJUSTES</button><button class="btn" data-ui="quit">MENÚ</button></div>
+    </div>
+  </section>
+
+  <section id="scr-done" class="screen dim"><div class="panel" id="done-panel"></div></section>
+  <section id="scr-popup" class="screen dim"><div class="panel" id="popup-panel"></div></section>
+  <section id="scr-confirm" class="screen dim"><div class="panel" id="confirm-panel"></div></section>
+</div>
+
+<div id="toasts"></div>
+<div id="rotate"><div class="phone"></div><b>Gira el móvil</b><span>KikinJuega se juega en horizontal.</span><button class="btn primary" data-ui="fullscreen">PANTALLA COMPLETA</button></div>
+
+<!-- @SCRIPTS -->
+</body>
+</html>
