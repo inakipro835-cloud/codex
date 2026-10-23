@@ -41,22 +41,22 @@ function speckle(g, x0, y0, w, h, cols, seed) {
 }
 
 const SKINS = [
-  { id: 'clasico', name: 'Kikin Clásico', price: 0, attack: 'blaster', desc: 'El Kikin de siempre, listo para la aventura.' },
-  { id: 'hamster', name: 'Kikin Hámster', price: 0, unlock: 'mundo1', attack: 'rayo', desc: '¡El de la foto del canal! Dispara con sus ojos rojos y ve mejor en la oscuridad.' },
-  { id: 'zombi', name: 'Kikin Zombi', price: 120, attack: 'puno', desc: 'Huele raro, pero pega fuerte.' },
-  { id: 'ninja', name: 'Kikin Ninja', price: 250, attack: 'dagas', desc: 'Silencioso, rápido y con cinta roja.' },
-  { id: 'fantasma', name: 'Kikin Fantasma', price: 400, attack: 'rayo', desc: 'Medio transparente. ¡Buuu!' },
-  { id: 'dorado', name: 'Kikin Dorado', price: 600, attack: 'blaster', desc: 'Brilla como un trofeo de YouTube.' },
-  { id: 'diamante', name: 'Kikin Diamante', price: 800, attack: 'escopeta', desc: 'Hecho de diamante puro.' },
-  { id: 'arcoiris', name: 'Kikin Arcoíris', price: 1200, attack: 'dagas', desc: 'Todos los colores a la vez.' },
+  { id: 'clasico', name: 'Kikin Clásico', price: 0, attack: 'blaster', desc: 'Kikin, el elefante de siempre, listo para la aventura.' },
+  { id: 'hamster', name: 'Kikin Hámster', price: 0, unlock: 'mundo1', attack: 'rayo', desc: 'Disfrazado del hámster de la foto del canal: traje, corbata verde y ojos rojos que ven mejor en la oscuridad.' },
+  { id: 'zombi', name: 'Kikin Zombi', price: 120, attack: 'puno', desc: 'Un elefante zombi. Huele raro, pero pega fuerte.' },
+  { id: 'ninja', name: 'Kikin Ninja', price: 250, attack: 'dagas', desc: 'Elefante ninja: silencioso, rápido y con cinta roja.' },
+  { id: 'fantasma', name: 'Kikin Fantasma', price: 400, attack: 'rayo', desc: 'Un elefante medio transparente. ¡Buuu!' },
+  { id: 'dorado', name: 'Kikin Dorado', price: 600, attack: 'blaster', desc: 'Elefante de oro: brilla como un trofeo de YouTube.' },
+  { id: 'diamante', name: 'Kikin Diamante', price: 800, attack: 'escopeta', desc: 'Elefante hecho de diamante puro.' },
+  { id: 'arcoiris', name: 'Kikin Arcoíris', price: 1200, attack: 'dagas', desc: 'Un elefante rosa con todos los colores a la vez.' },
   { id: 'minero', name: 'Kikin Minero', price: 300, attack: 'puno', desc: 'Homenaje al minero más famoso de los juegos de bloques. ¡Pica fuerte con su pico!' },
-  { id: 'luchador', name: 'Kikin Luchador', price: 30, currency: 'gems', brawl: true, attack: 'puno', desc: 'Máscara de lucha libre y puños de acero.' },
-  { id: 'vaquero', name: 'Kikin Vaquero', price: 40, currency: 'gems', brawl: true, attack: 'blaster', desc: 'El pistolero más rápido de la Arena.' },
-  { id: 'cactus', name: 'Kikin Cactus', price: 50, currency: 'gems', brawl: true, attack: 'escopeta', desc: 'Dispara espinas en abanico. ¡No lo abraces!' },
-  { id: 'dinamita', name: 'Kikin Dinamita', price: 60, currency: 'gems', brawl: true, attack: 'bomba', desc: 'Minero con casco. Lanza bombas que explotan.' },
-  { id: 'cuervo', name: 'Kikin Cuervo', price: 80, currency: 'gems', brawl: true, attack: 'dagas', desc: 'Máscara de pájaro y dagas venenosas.' },
-  { id: 'robot', name: 'Kikin Robot', price: 0, unlock: 'campeon', brawl: true, attack: 'rayo', desc: 'Se desbloquea al vencer al Mega Robot.' },
-  { id: 'verity', name: 'Kikin Verity', price: 0, unlock: 'verity', attack: 'bomba', desc: 'Esa sonrisa... Se desbloquea venciendo a Verity Gigante.' },
+  { id: 'luchador', name: 'Kikin Luchador', price: 30, currency: 'gems', brawl: true, attack: 'puno', desc: 'Elefante con máscara de lucha libre y puños de acero.' },
+  { id: 'vaquero', name: 'Kikin Vaquero', price: 40, currency: 'gems', brawl: true, attack: 'blaster', desc: 'El elefante pistolero más rápido de la Arena.' },
+  { id: 'cactus', name: 'Kikin Cactus', price: 50, currency: 'gems', brawl: true, attack: 'escopeta', desc: 'Elefante cactus: dispara espinas en abanico. ¡No lo abraces!' },
+  { id: 'dinamita', name: 'Kikin Dinamita', price: 60, currency: 'gems', brawl: true, attack: 'bomba', desc: 'Elefante minero con casco y barba. Lanza bombas que explotan.' },
+  { id: 'cuervo', name: 'Kikin Cuervo', price: 80, currency: 'gems', brawl: true, attack: 'dagas', desc: 'Máscara de pájaro en la trompa y dagas venenosas.' },
+  { id: 'robot', name: 'Kikin Robot', price: 0, unlock: 'campeon', brawl: true, attack: 'rayo', desc: 'Elefante de metal. Se desbloquea al vencer al Mega Robot.' },
+  { id: 'verity', name: 'Kikin Verity', price: 0, unlock: 'verity', attack: 'bomba', desc: 'Un elefante con esa sonrisa... Se desbloquea venciendo a Verity Gigante.' },
 ];
 
 // Ataques al estilo brawler: cada skin dispara distinto.
@@ -70,23 +70,23 @@ const ATTACKS = {
 };
 
 const SKIN_PAL = {
-  clasico: { skin: '#dadada', skin2: '#bcbcbc', hair: '#7a7a7a', hair2: '#5c5c5c', shirt: '#8e8e8e', shirt2: '#747474', pants: '#b4b4b4', pants2: '#999999', shoes: '#4e4e4e', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#9a7272' },
-  hamster: { skin: '#9a6234', skin2: '#7b4b25', hair: '#7b4b25', hair2: '#5b3517', shirt: '#2c2c34', shirt2: '#1d1d23', pants: '#2c2c34', pants2: '#1d1d23', shoes: '#101012', eye: '#ff2626', eyeW: '#ffb4b4', mouth: '#4a2a12', feature: 'hamster' },
-  zombi: { skin: '#5f9e48', skin2: '#4a8239', hair: '#3d6b2f', hair2: '#2e5424', shirt: '#2aa1a6', shirt2: '#1f8489', pants: '#3c3f9c', pants2: '#2e317e', shoes: '#4a4a4a', eye: '#0e0e0e', eyeW: '#26401e', mouth: '#2e5424' },
-  ninja: { skin: '#e2b68c', skin2: '#c99a70', hair: '#1c1c21', hair2: '#111115', shirt: '#22222a', shirt2: '#16161b', pants: '#22222a', pants2: '#16161b', shoes: '#0b0b0d', eye: '#111111', eyeW: '#ffffff', mouth: '#1c1c21', feature: 'ninja' },
-  fantasma: { skin: '#f4f8ff', skin2: '#d6e0f0', hair: '#e8eef8', hair2: '#c8d4e8', shirt: '#eef3fb', shirt2: '#cfd9ea', pants: '#e2e9f5', pants2: '#c4cfe2', shoes: '#aab6cc', eye: '#2a3550', eyeW: '#2a3550', mouth: '#7a88a8', feature: 'ghost' },
-  dorado: { skin: '#ffd95e', skin2: '#e6b83a', hair: '#d49a1c', hair2: '#b07c10', shirt: '#f5c542', shirt2: '#d6a42a', pants: '#e6b83a', pants2: '#c79a20', shoes: '#946e10', eye: '#563a00', eyeW: '#fff6cc', mouth: '#b07c10', feature: 'shine' },
-  diamante: { skin: '#aaf5f5', skin2: '#70dede', hair: '#3fc9c9', hair2: '#22a7a7', shirt: '#5ee0e0', shirt2: '#2fc3c3', pants: '#3fb7c9', pants2: '#2a96a8', shoes: '#1d7984', eye: '#0b4a52', eyeW: '#ffffff', mouth: '#22a7a7', feature: 'shine' },
-  verity: { skin: '#d9c75a', skin2: '#baa844', hair: '#d9c75a', hair2: '#baa844', shirt: '#cdbb52', shirt2: '#b2a03f', pants: '#baa844', pants2: '#9d8c35', shoes: '#887829', eye: '#0b0b0b', eyeW: '#0b0b0b', mouth: '#ffffff', feature: 'verity' },
-  luchador: { skin: '#e2b68c', skin2: '#c99a70', hair: '#2a6fd6', hair2: '#1f55a8', shirt: '#e2b68c', shirt2: '#c99a70', pants: '#2a6fd6', pants2: '#1f55a8', shoes: '#d43a2a', eye: '#111111', eyeW: '#ffffff', mouth: '#8a4a3a', feature: 'luchador' },
-  vaquero: { skin: '#f0c8a0', skin2: '#d8ae86', hair: '#6a3e1e', hair2: '#4e2c12', shirt: '#c43a3a', shirt2: '#a02c2c', pants: '#3a5aa8', pants2: '#2c4686', shoes: '#5a3a1e', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#9a6a5a', feature: 'vaquero' },
-  cactus: { skin: '#5fbf4a', skin2: '#4aa238', hair: '#ff7ab8', hair2: '#e0569a', shirt: '#56b442', shirt2: '#3f9630', pants: '#4aa238', pants2: '#3a8a2c', shoes: '#c08a4a', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#2e6a22', feature: 'cactus' },
-  dinamita: { skin: '#f0c8a0', skin2: '#d8ae86', hair: '#ffd23f', hair2: '#d4a820', shirt: '#7a5a3a', shirt2: '#5e442a', pants: '#3a4a6a', pants2: '#2c3a54', shoes: '#3a2a1a', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#ffffff', feature: 'dinamita' },
-  cuervo: { skin: '#2a2a36', skin2: '#1c1c26', hair: '#3a2a5a', hair2: '#2a1e44', shirt: '#2a2a36', shirt2: '#1c1c26', pants: '#3a2a5a', pants2: '#2a1e44', shoes: '#111118', eye: '#7dff5a', eyeW: '#1c1c26', mouth: '#ffd23f', feature: 'cuervo' },
-  robot: { skin: '#a8b0bc', skin2: '#8a929e', hair: '#6a727e', hair2: '#4e5662', shirt: '#9aa2ae', shirt2: '#7a828e', pants: '#6a727e', pants2: '#565e6a', shoes: '#3a424e', eye: '#ff3030', eyeW: '#ff9090', mouth: '#3a424e', feature: 'robot' },
+  clasico: { skin: '#a3abb6', skin2: '#858d99', hair: '#6c737d', hair2: '#565c65', shirt: '#3fbf5a', shirt2: '#2f9a46', pants: '#3a4a7a', pants2: '#2c3a62', shoes: '#3a3a42', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#9a7272', ear: '#e0a3ad' },
+  hamster: { skin: '#9a6234', skin2: '#7b4b25', hair: '#7b4b25', hair2: '#5b3517', shirt: '#2c2c34', shirt2: '#1d1d23', pants: '#2c2c34', pants2: '#1d1d23', shoes: '#101012', eye: '#ff2626', eyeW: '#ffb4b4', mouth: '#4a2a12', ear: '#d39a8a', feature: 'hamster' },
+  zombi: { skin: '#5f9e48', skin2: '#4a8239', hair: '#3d6b2f', hair2: '#2e5424', shirt: '#2aa1a6', shirt2: '#1f8489', pants: '#3c3f9c', pants2: '#2e317e', shoes: '#4a4a4a', eye: '#0e0e0e', eyeW: '#26401e', mouth: '#2e5424', ear: '#3d6b2f' },
+  ninja: { skin: '#a3abb6', skin2: '#858d99', hair: '#1c1c21', hair2: '#111115', shirt: '#22222a', shirt2: '#16161b', pants: '#22222a', pants2: '#16161b', shoes: '#0b0b0d', eye: '#111111', eyeW: '#ffffff', mouth: '#1c1c21', ear: '#2c2c34', feature: 'ninja' },
+  fantasma: { skin: '#f4f8ff', skin2: '#d6e0f0', hair: '#e8eef8', hair2: '#c8d4e8', shirt: '#eef3fb', shirt2: '#cfd9ea', pants: '#e2e9f5', pants2: '#c4cfe2', shoes: '#aab6cc', eye: '#2a3550', eyeW: '#2a3550', mouth: '#7a88a8', ear: '#c8d4e8', feature: 'ghost' },
+  dorado: { skin: '#ffd95e', skin2: '#e6b83a', hair: '#d49a1c', hair2: '#b07c10', shirt: '#f5c542', shirt2: '#d6a42a', pants: '#e6b83a', pants2: '#c79a20', shoes: '#946e10', eye: '#563a00', eyeW: '#fff6cc', mouth: '#b07c10', ear: '#d49a1c', feature: 'shine' },
+  diamante: { skin: '#aaf5f5', skin2: '#70dede', hair: '#3fc9c9', hair2: '#22a7a7', shirt: '#5ee0e0', shirt2: '#2fc3c3', pants: '#3fb7c9', pants2: '#2a96a8', shoes: '#1d7984', eye: '#0b4a52', eyeW: '#ffffff', mouth: '#22a7a7', ear: '#3fc9c9', feature: 'shine' },
+  verity: { skin: '#d9c75a', skin2: '#baa844', hair: '#d9c75a', hair2: '#baa844', shirt: '#cdbb52', shirt2: '#b2a03f', pants: '#baa844', pants2: '#9d8c35', shoes: '#887829', eye: '#0b0b0b', eyeW: '#0b0b0b', mouth: '#ffffff', ear: '#9d8c35', feature: 'verity' },
+  luchador: { skin: '#a3abb6', skin2: '#858d99', hair: '#2a6fd6', hair2: '#1f55a8', shirt: '#a3abb6', shirt2: '#858d99', pants: '#2a6fd6', pants2: '#1f55a8', shoes: '#d43a2a', eye: '#111111', eyeW: '#ffffff', mouth: '#8a4a3a', ear: '#e0a3ad', feature: 'luchador' },
+  vaquero: { skin: '#a3abb6', skin2: '#858d99', hair: '#6a3e1e', hair2: '#4e2c12', shirt: '#c43a3a', shirt2: '#a02c2c', pants: '#3a5aa8', pants2: '#2c4686', shoes: '#5a3a1e', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#9a6a5a', ear: '#e0a3ad', feature: 'vaquero' },
+  cactus: { skin: '#5fbf4a', skin2: '#4aa238', hair: '#ff7ab8', hair2: '#e0569a', shirt: '#56b442', shirt2: '#3f9630', pants: '#4aa238', pants2: '#3a8a2c', shoes: '#c08a4a', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#2e6a22', ear: '#3f9630', feature: 'cactus' },
+  dinamita: { skin: '#a3abb6', skin2: '#858d99', hair: '#ffd23f', hair2: '#d4a820', shirt: '#7a5a3a', shirt2: '#5e442a', pants: '#3a4a6a', pants2: '#2c3a54', shoes: '#3a2a1a', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#ffffff', ear: '#e0a3ad', feature: 'dinamita' },
+  cuervo: { skin: '#2a2a36', skin2: '#1c1c26', hair: '#3a2a5a', hair2: '#2a1e44', shirt: '#2a2a36', shirt2: '#1c1c26', pants: '#3a2a5a', pants2: '#2a1e44', shoes: '#111118', eye: '#7dff5a', eyeW: '#1c1c26', mouth: '#ffd23f', ear: '#3a2a5a', feature: 'cuervo' },
+  robot: { skin: '#a8b0bc', skin2: '#8a929e', hair: '#6a727e', hair2: '#4e5662', shirt: '#9aa2ae', shirt2: '#7a828e', pants: '#6a727e', pants2: '#565e6a', shoes: '#3a424e', eye: '#ff3030', eyeW: '#ff9090', mouth: '#3a424e', ear: '#6a727e', feature: 'robot' },
   momia: { skin: '#d8cfb0', skin2: '#b8ae8e', hair: '#d8cfb0', hair2: '#b8ae8e', shirt: '#cfc6a6', shirt2: '#aaa082', pants: '#c4ba9a', pants2: '#a49a7c', shoes: '#8a8064', eye: '#ffcc33', eyeW: '#1a1408', mouth: '#5a5040', feature: 'momia' },
   yeti: { skin: '#a8d8f0', skin2: '#88b8d8', hair: '#f4f8ff', hair2: '#d8e4f4', shirt: '#f4f8ff', shirt2: '#d8e4f4', pants: '#e8f0fc', pants2: '#ccd8ec', shoes: '#b8c8e0', eye: '#1c2a4a', eyeW: '#ffffff', mouth: '#2a3a5a', feature: 'yeti' },
-  arcoiris: { skin: '#f0d2b0', skin2: '#d8b690', hair: '#ff4fa3', hair2: '#d93686', shirt: '#ff3b3b', shirt2: '#ff9a1f', pants: '#2f7bff', pants2: '#7a3bff', shoes: '#18b85a', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#a06060', feature: 'rainbow' },
+  arcoiris: { skin: '#f4b0cc', skin2: '#dc8eb0', hair: '#ff4fa3', hair2: '#d93686', shirt: '#ff3b3b', shirt2: '#ff9a1f', pants: '#2f7bff', pants2: '#7a3bff', shoes: '#18b85a', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#a06060', ear: '#ff7ab8', feature: 'rainbow' },
 };
 
 // ---------- Personaje (16x24) ----------
@@ -159,6 +159,71 @@ function drawKikin(g, s, o) {
   if (!o.noArms) { P(s.shirt, 12, 8 + ra, 2, 6); P(s.skin, 12, 14 + ra, 2, 2); }
 }
 
+// ---------- Kikin el elefante (16x24) ----------
+// Mismo cuerpo que drawKikin (lo siguen usando los enemigos), pero con cabeza de elefante:
+// orejas grandes, trompa y colmillos. La vista 3D pide noTrunk y pone la trompa con cubos.
+function drawEle(g, s, o) {
+  const P = (c, x, y, w, h) => px(g, c, x, y, w, h);
+  const ll = o.ll || 0, rl = o.rl || 0, la = o.la || 0, ra = o.ra || 0;
+  const f = s.feature;
+  const masked = f === 'ninja' || f === 'luchador';
+  const head = masked ? s.hair : s.skin, shade = masked ? s.hair2 : s.skin2;
+  const earC = f === 'ninja' ? s.hair : s.skin2, earIn = s.ear || s.skin2;
+  // cola y piernas
+  P(s.skin2, 3, 15, 1, 3); P(s.hair2, 2, 18, 1, 1);
+  P(s.pants2, 4, 16, 4, 6 - ll); P(s.shoes, 4, 22 - ll, 4, 2);
+  P(s.pants, 8, 16, 4, 6 - rl); P(s.shoes, 8, 22 - rl, 4, 2);
+  // brazo de atrás
+  P(s.shirt2, 2, 8 + la, 2, 6); P(s.skin2, 2, 14 + la, 2, 2);
+  // cuerpo
+  P(s.shirt, 4, 8, 8, 8); P(s.shirt2, 4, 8, 1, 8); P(s.shirt2, 4, 14, 8, 2);
+  // orejas
+  P(earC, 1, 1, 3, 7); P(earC, 0, 2, 1, 5); P(earIn, 1, 2, 2, 4);
+  P(earC, 12, 1, 3, 7); P(earC, 15, 2, 1, 5); P(earIn, 13, 2, 2, 4);
+  // cabeza con las esquinas de arriba redondeadas
+  P(head, 4, 0, 8, 8); P(shade, 4, 7, 8, 1);
+  g.clearRect(4, 0, 1, 1); g.clearRect(11, 0, 1, 1);
+  if (!masked && f !== 'verity' && f !== 'robot') { P(s.hair, 6, 0, 4, 1); P(s.hair2, 6, 0, 1, 1); }
+  if (f === 'ninja') { P(s.skin, 5, 2, 6, 2); P('#d32f2f', 4, 1, 8, 1); P('#d32f2f', 1, 1, 3, 1); P('#d32f2f', 0, 2, 2, 1); }
+  if (f === 'luchador') { P('#ffd23f', 5, 1, 6, 1); P('#ffd23f', 7, 0, 2, 1); P('#ffd23f', 4, 13, 8, 2); }
+  // ojos
+  if (f === 'verity') {
+    P(s.eye, 5, 1, 2, 2); P(s.eye, 9, 1, 2, 3);
+  } else if (o.eyes === 'x') {
+    P(s.eye, 5, 2); P(s.eye, 6, 3); P(s.eye, 5, 4);
+    P(s.eye, 10, 2); P(s.eye, 9, 3); P(s.eye, 10, 4);
+  } else if (o.blink) {
+    P(shade, 5, 3, 2, 1); P(shade, 9, 3, 2, 1);
+  } else {
+    P(s.eyeW, 5, 2, 1, 2); P(s.eye, 6, 2, 1, 2); P(s.eyeW, 9, 2, 1, 2); P(s.eye, 10, 2, 1, 2);
+  }
+  // cosas de cada skin que van por debajo de la trompa
+  if (f === 'hamster') {
+    P('#bf8a55', 4, 4, 2, 3); P('#bf8a55', 10, 4, 2, 3); P('#d39a8a', 5, 0); P('#d39a8a', 10, 0);
+    P('#eeeeee', 6, 8, 4, 2); P('#2f9e44', 7, 8, 2, 6); P('#237a34', 7, 8, 2, 1);
+  }
+  if (f === 'dinamita') { P('#ffd23f', 4, 0, 8, 2); P('#ffffff', 7, 0, 2, 1); P('#e8e8e8', 5, 5, 2, 3); P('#e8e8e8', 9, 5, 2, 3); P('#c43a2a', 12, 9, 2, 4); }
+  if (f === 'vaquero') { P('#7a4a26', 5, 0, 6, 1); P('#6a3e1e', 2, 1, 12, 1); P('#4e2c12', 5, 1, 6, 1); }
+  if (f === 'cactus') { P('#ff7ab8', 9, 0, 3, 2); P('#ffe14a', 10, 0); P('#d8f0c8', 5, 9); P('#d8f0c8', 10, 11); P('#d8f0c8', 6, 13); }
+  if (f === 'cuervo') P('#5a3a8a', 4, 1, 8, 1);
+  if (f === 'robot') { P('#ff3030', 5, 2, 6, 2); P('#ffffff', 6, 2, 1, 1); P('#ff3030', 7, 0, 2, 1); }
+  if (f === 'minero') { P(s.hair, 5, 0, 6, 1); P('#6a4a2a', 13, 8, 1, 8); P('#8ec8f0', 11, 7, 4, 1); P('#8ec8f0', 11, 8, 1, 1); P('#8ec8f0', 14, 8, 1, 1); }
+  // trompa (arrugada y con la punta hacia delante) y colmillos
+  if (!o.noTrunk) {
+    const tr = f === 'cuervo' ? '#ffd23f' : s.skin, trS = f === 'cuervo' ? '#d4a820' : s.skin2;
+    P(tr, 7, 4, 2, 6); P(trS, 7, 6, 2, 1); P(trS, 7, 8, 2, 1);
+    P(tr, 8, 10, 2, 1); P(trS, 9, 9);
+    if (f !== 'hamster' && f !== 'dinamita' && f !== 'verity') { P('#fff6dc', 6, 6, 1, 2); P('#fff6dc', 9, 6, 1, 2); }
+  }
+  if (f === 'verity') {
+    P('#2b2400', 4, 4, 8, 3); P('#ffffff', 5, 4, 6, 2);
+    P('#8a8a7a', 7, 4, 1, 2); P('#8a8a7a', 9, 4, 1, 2);
+  }
+  if (f === 'shine') { P('rgba(255,255,255,0.8)', 5, 1, 2, 1); P('rgba(255,255,255,0.6)', 10, 9, 1, 3); }
+  // brazo de delante
+  P(s.shirt, 12, 8 + ra, 2, 6); P(s.skin, 12, 14 + ra, 2, 2);
+}
+
 const _skinCache = {};
 function skinFrames(id) {
   if (_skinCache[id]) return _skinCache[id];
@@ -166,7 +231,7 @@ function skinFrames(id) {
   const out = {};
   for (const name in POSES) {
     const [c, g] = mkCanvas(16, 24);
-    drawKikin(g, s, POSES[name]);
+    drawEle(g, s, POSES[name]);
     out[name] = c;
   }
   _skinCache[id] = out;

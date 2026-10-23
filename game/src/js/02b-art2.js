@@ -182,7 +182,7 @@ const EXTRA_SPR = {
 };
 
 // ---------- Referencias: Minecraft, Brawl Stars y el mod Verity ----------
-SKIN_PAL.minero = { skin: '#c8936a', skin2: '#b07e58', hair: '#3a2614', hair2: '#2a1a0c', shirt: '#2aa8b8', shirt2: '#1f8a98', pants: '#3a4aa8', pants2: '#2c3a8a', shoes: '#5a5a5a', eye: '#3a2a6a', eyeW: '#ffffff', mouth: '#8a5a44', feature: 'minero' };
+SKIN_PAL.minero = { skin: '#a3abb6', skin2: '#858d99', ear: '#e0a3ad', hair: '#3a2614', hair2: '#2a1a0c', shirt: '#2aa8b8', shirt2: '#1f8a98', pants: '#3a4aa8', pants2: '#2c3a8a', shoes: '#5a5a5a', eye: '#3a2a6a', eyeW: '#ffffff', mouth: '#8a5a44', feature: 'minero' };
 T.TNT = 19;
 SOLID[T.TNT] = 1;
 

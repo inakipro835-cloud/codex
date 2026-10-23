@@ -527,16 +527,26 @@ const R3D = {
   },
 
   // ---------- Modelos ----------
-  humanoidMats(key, pal) {
+  humanoidMats(key, pal, ele) {
     if (this.humTex[key]) return this.humTex[key];
     const [c, g] = mkCanvas(16, 24);
-    drawKikin(g, pal, {});
+    if (ele) drawEle(g, pal, { noTrunk: true }); else drawKikin(g, pal, {});
     const crop = (sx, sy, w, h) => { const [cc, gg] = mkCanvas(w, h); gg.drawImage(c, sx, sy, w, h, 0, 0, w, h); return cc; };
     const fill = (w, h, draw) => { const [cc, gg] = mkCanvas(w, h); draw(gg); return cc; };
     const bald = pal.feature === 'verity' || pal.feature === 'robot' || pal.feature === 'yeti' || pal.feature === 'momia';
-    const headBack = fill(8, 8, (gg) => { px(gg, bald ? pal.skin2 : pal.hair, 0, 0, 8, 8); px(gg, pal.skin2, 0, 7, 8, 1); });
-    const headSide = fill(8, 8, (gg) => { px(gg, pal.skin, 0, 0, 8, 8); if (!bald) { px(gg, pal.hair, 0, 0, 8, 2); px(gg, pal.hair, 0, 2, 3, 3); } px(gg, pal.skin2, 0, 7, 8, 1); if (pal.feature === 'ninja') { px(gg, pal.hair, 0, 0, 8, 8); px(gg, '#d32f2f', 0, 2, 8, 1); } });
-    const headTop = fill(8, 8, (gg) => px(gg, bald ? pal.skin : pal.hair, 0, 0, 8, 8));
+    let headBack, headSide, headTop;
+    if (ele) {
+      // Cabeza de elefante: lisa, con un mechón arriba (o tapada por la capucha/máscara).
+      const f = pal.feature, masked = f === 'ninja' || f === 'luchador';
+      const hc = masked ? pal.hair : pal.skin, hc2 = masked ? pal.hair2 : pal.skin2;
+      headBack = fill(8, 8, (gg) => { px(gg, hc, 0, 0, 8, 8); px(gg, hc2, 0, 7, 8, 1); });
+      headSide = fill(8, 8, (gg) => { px(gg, hc, 0, 0, 8, 8); px(gg, hc2, 0, 7, 8, 1); if (f === 'ninja') px(gg, '#d32f2f', 0, 1, 8, 1); });
+      headTop = fill(8, 8, (gg) => { px(gg, hc, 0, 0, 8, 8); if (!masked && f !== 'verity' && f !== 'robot') px(gg, pal.hair, 3, 2, 2, 3); });
+    } else {
+      headBack = fill(8, 8, (gg) => { px(gg, bald ? pal.skin2 : pal.hair, 0, 0, 8, 8); px(gg, pal.skin2, 0, 7, 8, 1); });
+      headSide = fill(8, 8, (gg) => { px(gg, pal.skin, 0, 0, 8, 8); if (!bald) { px(gg, pal.hair, 0, 0, 8, 2); px(gg, pal.hair, 0, 2, 3, 3); } px(gg, pal.skin2, 0, 7, 8, 1); if (pal.feature === 'ninja') { px(gg, pal.hair, 0, 0, 8, 8); px(gg, '#d32f2f', 0, 2, 8, 1); } });
+      headTop = fill(8, 8, (gg) => px(gg, bald ? pal.skin : pal.hair, 0, 0, 8, 8));
+    }
     const bodySide = fill(4, 8, (gg) => { px(gg, pal.shirt2, 0, 0, 4, 8); px(gg, pal.shirt, 1, 0, 2, 6); });
     const legSide = fill(4, 8, (gg) => { px(gg, pal.pants2, 0, 0, 4, 6); px(gg, pal.shoes, 0, 6, 4, 2); });
     const T = (cv) => this.tex(cv);
@@ -552,13 +562,23 @@ const R3D = {
       legR: [ls, ls, ls, ls, M(crop(8, 16, 4, 8)), ls],
       all: null,
     };
-    res.all = [...new Set([...res.head, ...res.body, ...res.arm, ...res.legL, ...res.legR])];
+    if (ele) {
+      const f = pal.feature, solid = (col) => M(fill(2, 2, (gg) => px(gg, col, 0, 0, 2, 2)));
+      const earC = f === 'ninja' ? pal.hair : pal.skin2, earOut = solid(earC);
+      const earIn = M(fill(6, 7, (gg) => { px(gg, earC, 0, 0, 6, 7); px(gg, pal.ear || pal.skin2, 1, 1, 4, 5); }));
+      const trC = f === 'cuervo' ? '#ffd23f' : pal.skin, trS = f === 'cuervo' ? '#d4a820' : pal.skin2;
+      res.ear = [earOut, earOut, earOut, earOut, earIn, earOut];
+      res.trunk = M(fill(4, 8, (gg) => { px(gg, trC, 0, 0, 4, 8); px(gg, trS, 0, 2, 4, 1); px(gg, trS, 0, 5, 4, 1); }));
+      res.tusk = solid('#fff6dc');
+      res.tail = solid(pal.skin2);
+    }
+    res.all = [...new Set([...res.head, ...res.body, ...res.arm, ...res.legL, ...res.legR, ...(res.ear || []), res.trunk, res.tusk, res.tail].filter(Boolean))];
     this.humTex[key] = res;
     return res;
   },
 
-  humanoid(key, pal, scale) {
-    const M = this.humanoidMats(key, pal);
+  humanoid(key, pal, scale, ele) {
+    const M = this.humanoidMats(key, pal, ele);
     const root = new THREE.Group(), yaw = new THREE.Group(), inner = new THREE.Group();
     root.add(yaw); yaw.add(inner);
     const part = (g, mats, px0, py0, pz0, oy) => {
@@ -572,22 +592,45 @@ const R3D = {
     const armL = part(this.box(0.16, 0.46, 0.18), M.arm, -0.33, 0.88, 0, -0.2);
     const armR = part(this.box(0.16, 0.46, 0.18), M.arm, 0.33, 0.88, 0, -0.2);
     const head = part(this.box(0.56, 0.56, 0.56), M.head, 0, 0.9, 0, 0.28);
-    this.features(pal.feature, head, body, armR);
+    const v = { root, yaw, inner, legL, legR, armL, armR, head, body, mats: M, yawNow: Math.PI / 2 };
+    if (ele) this.elephantParts(v, pal.feature);
+    this.features(pal.feature, head, body, armR, ele);
     if (scale) inner.scale.setScalar(scale);
-    return { root, yaw, inner, legL, legR, armL, armR, head, body, mats: M, yawNow: Math.PI / 2 };
+    return v;
   },
 
-  features(f, head, body, armR) {
+  // Orejas, trompa, colmillos y cola de Kikin el elefante.
+  elephantParts(v, f) {
+    const M = v.mats;
+    [v.earL, v.earR] = [-1, 1].map((s) => {
+      const piv = new THREE.Group(); piv.position.set(s * 0.27, 0.36, -0.06); piv.rotation.y = s * 0.45;
+      piv.add(this.mesh(this.box(0.34, 0.46, 0.05), M.ear, s * 0.15, -0.04, 0));
+      v.head.add(piv);
+      return piv;
+    });
+    const trunk = new THREE.Group(); trunk.position.set(0, f === 'verity' ? 0.06 : 0.24, 0.29); trunk.rotation.x = -0.35;
+    trunk.add(this.mesh(this.box(0.15, 0.3, 0.14), M.trunk, 0, -0.13, 0));
+    trunk.add(this.mesh(this.box(0.12, 0.12, 0.18), M.trunk, 0, -0.3, 0.05));
+    v.head.add(trunk); v.trunk = trunk;
+    if (f !== 'hamster' && f !== 'dinamita' && f !== 'verity') {
+      for (const s of [-1, 1]) { const t = this.mesh(this.box(0.05, 0.05, 0.17), M.tusk, s * 0.13, 0.13, 0.33); t.rotation.x = -0.4; v.head.add(t); }
+    }
+    const tail = this.mesh(this.box(0.05, 0.22, 0.05), M.tail, 0, -0.12, -0.17); tail.rotation.x = 0.5; v.body.add(tail);
+  },
+
+  features(f, head, body, armR, ele) {
     const add = (parent, g, m, x, y, z) => { const o = this.mesh(g, m, x, y, z); parent.add(o); return o; };
     const glow = (c) => this.bas(c);
+    // En el elefante los ojos están un poco más arriba y más separados.
+    const eyeY = ele ? 0.35 : 0.27, eyeX = ele ? 0.14 : 0.12;
     if (f === 'hamster') {
       add(head, this.box(0.14, 0.14, 0.1), this.lam(0x5b3517), -0.2, 0.6, 0);
       add(head, this.box(0.14, 0.14, 0.1), this.lam(0x5b3517), 0.2, 0.6, 0);
-      add(head, this.box(0.1, 0.06, 0.02), glow(0xff2020), -0.12, 0.27, 0.285);
-      add(head, this.box(0.1, 0.06, 0.02), glow(0xff2020), 0.12, 0.27, 0.285);
+      add(head, this.box(0.1, 0.06, 0.02), glow(0xff2020), -eyeX, eyeY, 0.285);
+      add(head, this.box(0.1, 0.06, 0.02), glow(0xff2020), eyeX, eyeY, 0.285);
     } else if (f === 'ninja') {
-      add(head, this.box(0.6, 0.08, 0.6), this.lam(0xd32f2f), 0, 0.42, 0);
-      add(head, this.box(0.06, 0.06, 0.3), this.lam(0xd32f2f), 0.1, 0.4, -0.42);
+      add(head, this.box(0.6, 0.08, 0.6), this.lam(0xd32f2f), 0, ele ? 0.455 : 0.42, 0);
+      add(head, this.box(0.06, 0.06, 0.3), this.lam(0xd32f2f), 0.1, ele ? 0.44 : 0.4, -0.42);
     } else if (f === 'vaquero') {
       add(head, this.box(0.9, 0.06, 0.9), this.lam(0x6a3e1e), 0, 0.6, 0);
       add(head, this.box(0.48, 0.26, 0.48), this.lam(0x7a4a26), 0, 0.74, 0);
@@ -601,13 +644,13 @@ const R3D = {
       add(head, this.box(0.14, 0.12, 0.06), glow(0xffffc0), 0, 0.6, 0.31);
       add(armR, this.box(0.1, 0.24, 0.1), this.lam(0xc43a2a), 0, -0.45, 0.06);
     } else if (f === 'cuervo') {
-      add(head, this.box(0.16, 0.1, 0.22), this.lam(0xffd23f), 0, 0.2, 0.36);
-      add(head, this.box(0.08, 0.06, 0.02), glow(0x7dff5a), -0.12, 0.3, 0.285);
-      add(head, this.box(0.08, 0.06, 0.02), glow(0x7dff5a), 0.12, 0.3, 0.285);
+      if (!ele) add(head, this.box(0.16, 0.1, 0.22), this.lam(0xffd23f), 0, 0.2, 0.36);
+      add(head, this.box(0.08, 0.06, 0.02), glow(0x7dff5a), -eyeX, ele ? eyeY : 0.3, 0.285);
+      add(head, this.box(0.08, 0.06, 0.02), glow(0x7dff5a), eyeX, ele ? eyeY : 0.3, 0.285);
     } else if (f === 'robot') {
       add(head, this.box(0.04, 0.22, 0.04), this.lam(0x6a727e), 0, 0.66, 0);
       add(head, this.box(0.1, 0.1, 0.1), glow(0xff3030), 0, 0.8, 0);
-      add(head, this.box(0.46, 0.1, 0.02), glow(0xff3030), 0, 0.3, 0.285);
+      add(head, this.box(ele ? 0.42 : 0.46, ele ? 0.14 : 0.1, 0.02), glow(0xff3030), 0, ele ? eyeY : 0.3, 0.285);
     } else if (f === 'minero') {
       add(armR, this.box(0.06, 0.6, 0.06), this.lam(0x6a4a2a), 0, -0.4, 0.2).rotation.x = 0.9;
       const pick = add(armR, this.box(0.06, 0.08, 0.5), this.lam(0x8ec8f0), 0, -0.62, 0.38);
@@ -642,6 +685,13 @@ const R3D = {
     v.armR.rotation.x = lerp(v.armR.rotation.x, ra, o.shoot ? 0.8 : 0.4);
     v.inner.rotation.x = lerp(v.inner.rotation.x, lean, 0.3);
     v.inner.position.y = bob;
+    if (v.trunk) {
+      // La trompa se balancea y sube al saltar; las orejas aletean al correr.
+      v.trunk.rotation.x = lerp(v.trunk.rotation.x, (o.air ? -1.1 : -0.35) + Math.sin(t * 0.07) * 0.12, 0.2);
+      v.trunk.rotation.z = Math.sin(t * 0.05) * 0.1;
+      const flap = moving || o.air ? Math.sin(t * 0.35) * 0.25 : Math.sin(t * 0.04) * 0.06;
+      v.earL.rotation.y = -0.45 - flap; v.earR.rotation.y = 0.45 + flap;
+    }
   },
 
   face(v, dir, turn) {
@@ -705,7 +755,7 @@ const R3D = {
   builders: {
     player(e) {
       const pal = SKIN_PAL[Game.skin] || SKIN_PAL.clasico;
-      const v = this.humanoid('skin_' + Game.skin, pal);
+      const v = this.humanoid('skin_' + Game.skin, pal, 0, true);
       v.skin = Game.skin;
       v.shadow = this.makeShadow(); v.shadowSize = 0.42;
       const shield = this.mesh(this.geo('shieldS', () => new THREE.SphereGeometry(0.95, 16, 12)), new THREE.MeshBasicMaterial({ color: 0x78b4ff, transparent: true, opacity: 0.25, depthWrite: false }), 0, 0.72, 0);
@@ -1540,7 +1590,7 @@ const R3D = {
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 2.4));
     const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(2, 3, 4); scene.add(dl);
-    const v = this.humanoid('skin_' + skinId, SKIN_PAL[skinId] || SKIN_PAL.clasico);
+    const v = this.humanoid('skin_' + skinId, SKIN_PAL[skinId] || SKIN_PAL.clasico, 0, true);
     v.yaw.rotation.y = 0.55;
     v.armR.rotation.x = -0.4; v.legL.rotation.x = 0.3; v.legR.rotation.x = -0.3;
     if (skinId === 'arcoiris') for (const m of v.mats.all) m.color.setHSL(0.3, 0.8, 0.75);

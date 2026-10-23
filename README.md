@@ -3,13 +3,14 @@
 Juego de plataformas 2.5D para móvil inspirado en el canal de YouTube
 [@KikinJuega_YT](https://www.youtube.com/@KikinJuega_YT) y su primer video
 "¡Sobreviví al MOD VERITY en Minecraft!", con cosas al estilo Brawl Stars.
+El protagonista es **Kikin, un elefante** de bloques con orejas grandes, trompa y colmillos.
 
 ## Cómo jugar
 
 - **En el navegador (HTML):** abre `dist/kikinjuega.html` en el móvil (en horizontal) o en el PC.
   Es un solo archivo y funciona sin internet.
 - **En Android (APK):** copia `dist/KikinJuega.apk` al móvil e instálalo
-  (Android te pedirá permitir "instalar apps de origen desconocido"). La versión 2.1 se instala
+  (Android te pedirá permitir "instalar apps de origen desconocido"). La versión 2.2 se instala
   encima de las anteriores sin perder la partida.
 
 ### Controles
@@ -28,7 +29,8 @@ Juego de plataformas 2.5D para móvil inspirado en el canal de YouTube
 ## Qué trae
 
 - **Gráficos 2.5D:** el mundo está hecho de bloques 3D con profundidad, sombras, luces de antorcha
-  y fondos con paisaje. Los personajes son modelos 3D de bloques (estilo Minecraft) animados.
+  y fondos con paisaje. Los personajes son modelos 3D de bloques (estilo Minecraft) animados;
+  Kikin el elefante mueve la trompa y aletea las orejas al correr y saltar.
   En *Ajustes → Gráficos* se puede cambiar a "Clásico 2D" si el móvil va lento.
 - **18 niveles en 6 mundos**, cada uno con algo distinto:
   1. Pradera Pixel (con un nivel con lluvia)
@@ -47,7 +49,8 @@ Juego de plataformas 2.5D para móvil inspirado en el canal de YouTube
   drones y Verity. Los más duros tienen barra de vida.
 - **Habilidades que se desbloquean:** doble salto, dash, salto en pared y golpe al suelo.
 - **Modo Infinito:** el mundo se genera solo y pasa por los 6 temas mientras huyes de Verity.
-- **16 skins** (9 normales con Kikin Minero, 6 de la Arena y Kikin Verity), **38 logros**,
+- **16 skins de elefante** (9 normales con Kikin Minero, 6 de la Arena y Kikin Verity): zombi, ninja,
+  fantasma, de oro, de diamante, rosa arcoíris, vaquero, luchador, cactus, robot... **38 logros**,
   recompensa diaria, 3 diamantes escondidos por nivel y récords de tiempo.
 - **Referencias y homenajes:**
   - *Minecraft:* bloques de **TNT** que explotan en cadena (rómpelos con un disparo o desde abajo),
@@ -80,7 +83,7 @@ dist/                    Juego listo: HTML, APK e icono
 
 ```bash
 python3 tools/build_web.py     # genera dist/kikinjuega.html
-android/build-apk.sh 3 2.1     # genera dist/KikinJuega.apk (versionCode, versionName)
+android/build-apk.sh 4 2.2     # genera dist/KikinJuega.apk (versionCode, versionName)
 ```
 
 `build-apk.sh` no necesita Android Studio: solo Java 11+, Python 3, `curl`, `unzip` y `zip`.
