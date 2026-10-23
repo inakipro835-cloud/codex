@@ -9,25 +9,25 @@
 //  F  bloque que cae  i  antorcha        w  telaraña            W  jefe final
 //  I  hielo (resbala)  Q  arena movediza   U  cactus (pincha)     Y  arbusto (te esconde)
 //  J  plataforma de salto                  X  caja de cubos de poder                  e  gema
-//  Z  carámbano (cae)
+//  Z  carámbano (cae)      R  TNT (explota al golpearla)
 //  z zombi  x explotón  b murciélago  s araña  k esqueleto  g gelatina  V Verity  h fantasma
 //  m momia  c escorpión  u buitre  n muñeco de nieve  p pingüino  y yeti  r robot  t torreta  d dron
 
-const CH_TILE = { '#': T.GROUND, '=': T.ALT, B: T.BREAK, '-': T.PLAT, '^': T.SPIKE, v: T.SPIKE_D, L: T.LAVA, S: T.SLIME, '?': T.BONUS, '!': T.POWER, '|': T.DOOR, G: T.GLASS, I: T.ICE, Q: T.QSAND, U: T.CACTUS, Y: T.BUSH, J: T.PAD };
+const CH_TILE = { '#': T.GROUND, '=': T.ALT, B: T.BREAK, '-': T.PLAT, '^': T.SPIKE, v: T.SPIKE_D, L: T.LAVA, S: T.SLIME, '?': T.BONUS, '!': T.POWER, '|': T.DOOR, G: T.GLASS, I: T.ICE, Q: T.QSAND, U: T.CACTUS, Y: T.BUSH, J: T.PAD, R: T.TNT };
 const CH_DECOR = { i: 'torch', w: 'web' };
 
 const LEVELS = [
   {
-    id: '1-1', name: 'Mi Primer Video', world: 1, music: 'w1', abil: [], powers: ['laser'], speedGoal: 50 * 60,
+    id: '1-1', notes: [], chests: [50], tnt: [], name: 'Mi Primer Video', world: 1, music: 'w1', abil: [], powers: ['laser'], speedGoal: 50 * 60,
     signs: [
       '¡Hola! Soy Kikin. Muévete con ◀ ▶ (teclado: A/D o las flechas).',
       'Pulsa SALTAR (Espacio / W). ¡Mantenlo pulsado para saltar más alto!',
-      'Recoge SUBS para gastarlos en la TIENDA. ¡Cada nivel esconde 3 diamantes!',
+      'Recoge SUBS para gastarlos en la TIENDA. ¡Cada nivel esconde 3 diamantes, como en Minecraft!',
       '¡Zombis! Salta encima de ellos o dispárales con ATACAR (J). ¡Tienes 3 disparos que se recargan!',
       'Golpea los bloques ? con la cabeza. El bloque ! da un poder especial.',
       'Las banderas son puntos de control. Si caes, vuelves aquí.',
       'Cuidado con los pinchos y los huecos.',
-      '¡Entra al portal morado para terminar el nivel!',
+      '¡Entra al portal morado para terminar el nivel! (No, no lleva al Nether...)',
     ],
     chunks: [
       [
@@ -92,12 +92,12 @@ const LEVELS = [
     ],
   },
   {
-    id: '1-2', name: '¡Suscríbete!', world: 1, music: 'w1', abil: [], orb: 'double', powers: ['magnet'],
+    id: '1-2', note: [0, 100], chests: [], tnt: [108], name: '¡Suscríbete!', world: 1, music: 'w1', abil: [], orb: 'double', powers: ['magnet'],
     signs: [
       '¡Un orbe de poder! Tócalo para desbloquear el DOBLE SALTO.',
       'Salta y pulsa SALTAR otra vez en el aire para subir este muro.',
       'Los bloques de slime verde te hacen rebotar muy alto.',
-      '¡Explotones! Si se acercan... ¡BOOM! Aplástalos rápido.',
+      '¡Explotones! Hacen «sssss» y luego... ¡BOOM! Aplástalos rápido. Y cuidado con la TNT.',
       'Estos bloques se caen cuando los pisas. ¡No te quedes quieto!',
       '¡Ya casi! El portal está cerca.',
     ],
@@ -174,7 +174,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '1-3', name: 'Dale Like', world: 1, music: 'w1', abil: ['double'], orb: 'dash', powers: ['turbo'], mods: ['lluvia'],
+    id: '1-3', note: [1, 125], chests: [105], tnt: [], name: 'Dale Like', world: 1, music: 'w1', abil: ['double'], orb: 'dash', powers: ['turbo'], mods: ['lluvia'],
     signs: [
       '¡Otro orbe! Desbloquea el DASH: pulsa DASH (Shift / X) para lanzarte.',
       'El dash rompe bloques agrietados, derrota enemigos y te hace invencible un instante.',
@@ -250,9 +250,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '2-1', name: 'Eco en la Cueva', world: 2, music: 'w2', abil: ['double', 'dash'], orb: 'wall', fillTop: '=', powers: ['shield'],
+    id: '2-1', note: [2, 100], chests: [], tnt: [150], name: 'Eco en la Cueva', world: 2, music: 'w2', abil: ['double', 'dash'], orb: 'wall', fillTop: '=', powers: ['shield'],
     signs: [
-      'Está oscuro... Las antorchas iluminan el camino.',
+      'Está oscuro... ¡Como bajar a minar sin antorchas en Minecraft! Sigue la luz.',
       '¡SALTO EN PARED! En el aire, pégate a una pared y pulsa SALTAR para rebotar.',
       'Métete en el hueco y sube rebotando de pared en pared.',
       '¡Lava! Ni se te ocurra tocarla.',
@@ -360,7 +360,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '2-2', name: 'Minas Abandonadas', world: 2, music: 'w2', abil: ['double', 'dash', 'wall'], orb: 'pound', fillTop: '=', powers: ['magnet'],
+    id: '2-2', note: [3, 95], chests: [140], tnt: [], name: 'Minas Abandonadas', world: 2, music: 'w2', abil: ['double', 'dash', 'wall'], orb: 'pound', fillTop: '=', powers: ['magnet'],
     signs: [
       'Unas minas abandonadas... ¿qué habrá por aquí?',
       '¡GOLPE AL SUELO! En el aire pulsa ▼ (S / ↓) para caer en picado.',
@@ -470,7 +470,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '2-3', name: 'Ríos de Lava', world: 2, music: 'w2', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: [],
+    id: '2-3', chests: [100], tnt: [], name: 'Ríos de Lava', world: 2, music: 'w2', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: [],
     signs: [
       '¡Esto se calienta! Usa todo lo que has aprendido.',
       'Las plataformas que caen no esperan a nadie. ¡Rápido!',
@@ -579,9 +579,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '3-1', name: 'Alguien Me Mira', world: 3, music: 'w3', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: ['laser'],
+    id: '3-1', note: [4, 15], chests: [], tnt: [55], name: 'Alguien Me Mira', world: 3, music: 'w3', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: ['laser'],
     signs: [
-      'Esta mansión da escalofríos... Siento que alguien me mira.',
+      'Esta mansión da escalofríos... Igual que en mi video del MOD VERITY. Siento que alguien me mira.',
       '¡ES VERITY! No dejes que te toque. ¡CORRE!',
       'Con el DASH atraviesas a Verity sin recibir daño.',
       'El bloque ! te da OJOS LÁSER: pulsa LÁSER (J / C) para aturdirla.',
@@ -689,7 +689,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '3-2', name: 'Pasillos Infinitos', world: 3, music: 'w3', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: ['laser'],
+    id: '3-2', note: [5, 100], chests: [160], tnt: [], name: 'Pasillos Infinitos', world: 3, music: 'w3', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: ['laser'],
     signs: [
       'Pasillos infinitos... necesito la llave de la salida.',
       'La llave está ahí arriba. ¡Cuidado con lo que te sigue!',
@@ -837,7 +837,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '4-1', name: 'Arenas Calientes', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], powers: ['turbo'],
+    id: '4-1', note: [6, 95], chests: [], tnt: [40, 41], name: 'Arenas Calientes', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], powers: ['turbo'],
     signs: [
       '¡Bienvenido al Desierto Ardiente! No toques los cactus: pinchan.',
       'Arenas movedizas: te hunden y te frenan. ¡Salta varias veces para salir!',
@@ -915,7 +915,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '4-2', name: 'Tormenta de Arena', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], mods: ['tormenta'], powers: ['shield'],
+    id: '4-2', chests: [140], tnt: [], name: 'Tormenta de Arena', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], mods: ['tormenta'], powers: ['shield'],
     signs: [
       '¡Se acerca una tormenta de arena! Las ráfagas de viento te empujan.',
       'Estos bloques de arena se caen al pisarlos. ¡No te pares!',
@@ -991,9 +991,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '4-3', name: '¡Escapa de la Tormenta!', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gas'], gasName: 'TORMENTA', powers: ['turbo'],
+    id: '4-3', chests: [75], tnt: [], name: '¡Escapa de la Tormenta!', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gas'], gasName: 'TORMENTA', powers: ['turbo'],
     signs: [
-      '¡Una tormenta gigante viene por detrás! ¡CORRE y no te quedes dentro!',
+      '¡Una tormenta gigante viene por detrás! Es peor que el gas de Brawl Stars. ¡CORRE!',
       'El dash te hace avanzar más rápido. ¡Úsalo!',
       'Punto de control. ¡La tormenta no se detiene!',
       'Las plataformas de salto te lanzan por los aires.',
@@ -1059,9 +1059,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '5-1', name: 'Copos de Nieve', world: 5, music: 'w5', abil: ['double', 'dash', 'wall', 'pound'], mods: ['nieve'], powers: ['magnet'],
+    id: '5-1', chests: [100], tnt: [], name: 'Copos de Nieve', world: 5, music: 'w5', abil: ['double', 'dash', 'wall', 'pound'], mods: ['nieve'], powers: ['magnet'],
     signs: [
-      '¡Brrr! Bienvenido a los Picos Helados.',
+      '¡Brrr! Bienvenido a los Picos Helados. Parece un bioma de nieve de Minecraft.',
       'El hielo resbala mucho y acaba en un precipicio. ¡Frena a tiempo!',
       '¡Carámbanos! Caen cuando pasas por debajo. Y el muñeco de nieve lanza bolas.',
       'Un pequeño yeti... aguanta muchos golpes. ¡Dale con todo!',
@@ -1131,7 +1131,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '5-2', name: 'Noche Polar', world: 5, music: 'w5', abil: ['double', 'dash', 'wall', 'pound'], mods: ['nieve', 'noche'], powers: ['laser'],
+    id: '5-2', note: [7, 100], chests: [], tnt: [], name: 'Noche Polar', world: 5, music: 'w5', abil: ['double', 'dash', 'wall', 'pound'], mods: ['nieve', 'noche'], powers: ['laser'],
     signs: [
       'La noche polar... Las antorchas te guían.',
       'Sube por la grieta saltando de pared en pared.',
@@ -1244,9 +1244,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '6-1', name: 'Atrapagemas', world: 6, music: 'w6', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gemas'], gemGoal: 10, powers: ['turbo'],
+    id: '6-1', chests: [105], tnt: [], name: 'Atrapagemas', world: 6, music: 'w6', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gemas'], gemGoal: 10, powers: ['turbo'],
     signs: [
-      '¡ARENA BRAWL! Recoge 10 GEMAS para abrir el portal. Los arbustos te esconden.',
+      '¡ARENA BRAWL! Modo Atrapagemas, como en Brawl Stars: recoge 10 GEMAS para abrir el portal. Los arbustos te esconden.',
       'Las torretas disparan sin parar. ¡Destrúyelas con ATACAR!',
       'Las plataformas de salto te lanzan por los aires.',
       'Rompe las cajas para conseguir CUBOS DE PODER: más vida y más daño.',
@@ -1318,9 +1318,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '6-2', name: 'Supervivencia', world: 6, music: 'w6', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gas'], gasName: 'GAS VENENOSO', powers: ['shield', 'laser'],
+    id: '6-2', note: [8, 70], chests: [], tnt: [150], name: 'Supervivencia', world: 6, music: 'w6', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gas'], gasName: 'GAS VENENOSO', powers: ['shield', 'laser'],
     signs: [
-      '¡SUPERVIVENCIA! El gas venenoso avanza. ¡No te quedes atrás!',
+      '¡SUPERVIVENCIA! Como en Brawl Stars, el gas venenoso avanza. ¡No te quedes atrás!',
       'Abre cajas para conseguir cubos de poder.',
       'Punto de control. El gas sigue avanzando...',
       '¡Último esfuerzo! El portal está al final.',
@@ -1388,7 +1388,7 @@ const LEVELS = [
     id: '6-3', name: '¡MEGA ROBOT!', world: 6, music: 'w6', abil: ['double', 'dash', 'wall', 'pound'], final: true, powers: ['laser', 'turbo'],
     boss: { type: 'robot', gate: [[30, 14], [31, 14]], x0: 32, x1: 62 },
     signs: [
-      'El MEGA ROBOT es el jefe final de la Arena. ¡Llena tu SÚPER y úsalo!',
+      'El MEGA ROBOT es el jefe final de la Arena, como en las peleas de jefe de Brawl Stars. ¡Llena tu SÚPER!',
     ],
     chunks: [
       [
@@ -1480,8 +1480,36 @@ function buildLevel(def) {
       L.spawns.push(s);
     }
   }
+  // Notas del diario, cofres y TNT: se colocan sobre el suelo de la columna indicada.
+  const used = new Set(L.spawns.map((s) => s.x + ',' + s.y));
+  const floorAt = (col) => {
+    for (let x = col; x < Math.min(W, col + 12); x++) {
+      for (let y = H - 2; y > 0; y--) {
+        if (L.get(x, y) === T.AIR && SOLID[L.get(x, y + 1)] && !used.has(x + ',' + y)) { used.add(x + ',' + y); return [x, y]; }
+      }
+    }
+    return null;
+  };
+  if (def.note) { const f = floorAt(def.note[1]); if (f) L.spawns.push({ ch: 'note', x: f[0], y: f[1] - 1, note: def.note[0] }); }
+  for (const c of def.chests || []) { const f = floorAt(c); if (f) L.spawns.push({ ch: 'q', x: f[0], y: f[1] }); }
+  for (const c of def.tnt || []) { const f = floorAt(c); if (f) L.set(f[0], f[1], T.TNT); }
+  L.spawns.sort((a, b) => a.x - b.x || a.y - b.y);
   return L;
 }
+
+// El diario de Verity: notas escondidas por los niveles.
+const NOTES = [
+  { lv: '1-2', text: 'Nota 1: Hoy grabé mi primer video. Instalé en Minecraft un mod llamado VERITY. Dicen que nadie lo termina...' },
+  { lv: '1-3', text: 'Nota 2: Juraría que vi una cara amarilla detrás de un árbol. Seguro que fue el lag.' },
+  { lv: '2-1', text: 'Nota 3: Bajé a minar. Las cuevas están llenas de ecos... y algunos ecos se ríen.' },
+  { lv: '2-2', text: 'Nota 4: Un minero dejó escrito en la pared: «NO MIRES A LOS LADOS». Ahora entiendo por qué.' },
+  { lv: '3-1', text: 'Nota 5: Esta mansión no estaba en el mapa. Las paredes tienen cuadros que sonríen.' },
+  { lv: '3-2', text: 'Nota 6: Verity no camina: aparece. Si la miras, se esconde detrás de las esquinas.' },
+  { lv: '4-1', text: 'Nota 7: Salí de la mansión, pero en la arena del desierto hay huellas... con forma de sonrisa.' },
+  { lv: '5-2', text: 'Nota 8: El frío no la detiene. Esta noche la vi reflejada en el hielo.' },
+  { lv: '6-2', text: 'Nota 9: Llegué a la Arena Brawl. Si gano el torneo, quizá el mod se desinstale solo.' },
+];
+const FINAL_NOTE = 'Nota final: El canal ya pasó de los 1K... pero en el último fotograma del video se ve una sonrisa amarilla. Continuará...';
 
 // ---------- Modo infinito: el mundo se genera mientras corres ----------
 const Endless = {
@@ -1664,7 +1692,9 @@ const Endless = {
   breakwall(L) {
     const x0 = this.gx;
     this.flat(L, 8, true);
-    for (let y = this.gy - 3; y < this.gy; y++) L.set(x0 + 4, y, T.BREAK);
+    const tnt = this.r() < 0.4;
+    for (let y = this.gy - 3; y < this.gy; y++) L.set(x0 + 4, y, tnt && y === this.gy - 1 ? T.TNT : T.BREAK);
+    if (this.r() < 0.35) L.spawns.push({ ch: 'q', x: x0 + 1, y: this.gy - 1 });
     L.spawns.push({ ch: 'O', x: x0 + 6, y: this.gy - 1 });
   },
 };

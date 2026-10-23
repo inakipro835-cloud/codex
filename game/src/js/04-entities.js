@@ -283,6 +283,7 @@ class Player {
     this.power = null; this.pounding = false; this.dashT = 0;
     Sound.play('die'); G.shake(8); vibrate(200);
     Save.data.stats.deaths++; G.run.deaths++;
+    G.banner('¡HAS MUERTO!', G.mode === 'endless' ? '' : 'Reapareciendo en el punto de control...', 75, '#ff4a4a');
   }
 
   pose() {
@@ -756,6 +757,52 @@ class Caja extends Enemy {
   }
 }
 
+// Cofre (como los de Minecraft): se abre al tocarlo o golpearlo.
+class Cofre extends Enemy {
+  constructor(x, y) { super(x, y, 14, 12); this.kind = 'cofre'; this.color = '#a8743a'; this.noStats = true; this.harmless = true; this.opened = false; this.openT = 0; }
+  get ignoreHits() { return this.opened; }
+  update() { this.t++; if (this.opened && this.openT < 20) this.openT++; this.physics(); }
+  open() {
+    if (this.opened) return;
+    this.opened = true; this.hp = 1;
+    const G = Game;
+    Sound.play('chest');
+    G.burst(this.cx, this.y, 14, '#ffd23f', 2);
+    for (let i = 0; i < 5; i++) G.items.push(new Item('sub', this.cx, this.y - 4, { phys: true, vx: rand(-1.6, 1.6), vy: rand(-5, -3) }));
+    if (Math.random() < 0.4) G.items.push(new Item('gem', this.cx, this.y - 6, { phys: true, vy: -5 }));
+    Save.data.stats.chests++;
+    G.floatText(this.cx, this.y - 10, '¡COFRE!', '#ffd23f');
+  }
+  kill() { this.open(); }
+  draw(ctx, cam) { ctx.drawImage(chestSprite(this.opened), Math.round(this.x - 1 - cam.x), Math.round(this.y - 2 - cam.y)); }
+}
+
+// TNT encendida: parpadea y explota (también te hace daño a ti).
+class TntPrimed extends Enemy {
+  constructor(tx, ty, fuse) {
+    super(tx * TILE + 8, (ty + 1) * TILE, 16, 16);
+    this.kind = 'tnt'; this.color = '#d8281e'; this.noStats = true; this.harmless = true; this.ignoreHits = true; this.fuse = fuse || 60; this.stompable = false;
+  }
+  update() {
+    this.t++;
+    if (this.fuse % 10 === 0) Sound.play('fuse');
+    if (--this.fuse <= 0) {
+      this.alive = false; this.gone = true;
+      Save.data.stats.tnt++;
+      Game.explosion(this.cx, this.cy, 46, 'tnt', 4);
+      return;
+    }
+    this.physics();
+  }
+  draw(ctx, cam) {
+    const A = tileAtlas(1);
+    const s = 1 + (this.fuse < 20 ? (20 - this.fuse) / 60 : 0);
+    const x = Math.round(this.cx - 8 * s - cam.x), y = Math.round(this.y + this.h - 16 * s - cam.y);
+    ctx.drawImage(A.tnt, x, y, 16 * s, 16 * s);
+    if (Math.floor(this.fuse / 6) % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(x, y, 16 * s, 16 * s); }
+  }
+}
+
 class Verity extends Enemy {
   constructor(x, y) {
     super(x, y, 12, 24);
@@ -861,7 +908,7 @@ class Proj {
     const tx = Math.floor((this.x + this.w / 2) / TILE), ty = Math.floor((this.y + this.h / 2) / TILE);
     const t = L.get(tx, ty);
     if (SOLID[t] && !this.follow) {
-      if (this.owner === 'player' && t === T.BREAK) G.breakTile(tx, ty);
+      if (this.owner === 'player' && (t === T.BREAK || t === T.TNT)) G.breakTile(tx, ty);
       if (this.kind === 'bomb' || this.kind === 'dbomb' || this.kind === 'rocket') { this.explode(); return; }
       this.dead = true;
       G.burst(this.x + this.w / 2, this.y + this.h / 2, 4, this.owner === 'player' ? '#ffe680' : '#cccccc', 1.2);
@@ -912,7 +959,7 @@ class Proj {
 }
 
 // ---------- Objetos ----------
-const ITEM_SIZE = { sub: [12, 10], bigsub: [14, 11], diamond: [11, 10], heart: [10, 9], power: [12, 12], key: [11, 6], orb: [16, 16], pop: [12, 10], gem: [10, 10], cube: [10, 10] };
+const ITEM_SIZE = { sub: [12, 10], bigsub: [14, 11], diamond: [11, 10], heart: [10, 9], power: [12, 12], key: [11, 6], orb: [16, 16], pop: [12, 10], gem: [10, 10], cube: [10, 10], note: [10, 12] };
 
 class Item {
   constructor(kind, cx, cy, extra) {
@@ -961,6 +1008,9 @@ class Item {
         ctx.globalAlpha = 1;
         break;
       case 'gem': ctx.drawImage(ICONS.gem, x, y); break;
+      case 'note':
+        ctx.globalAlpha = 0.4 + Math.sin(this.t * 0.1) * 0.15; ctx.drawImage(glowSprite('#ffe680'), x - 10, y - 10, 30, 32); ctx.globalAlpha = 1;
+        ctx.drawImage(noteSprite(), x, y); break;
       case 'cube': ctx.drawImage(ICONS.cube, x, y); break;
       case 'heart': ctx.drawImage(ICONS.heart, x + 1, y + 1); break;
       case 'key': ctx.drawImage(ICONS.key, x, y); break;

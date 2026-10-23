@@ -2,7 +2,7 @@
 // Coordenadas: 1 unidad = 1 bloque. x hacia la derecha, y hacia arriba, z hacia la cámara.
 
 const CUBE_T = new Uint8Array(32);
-[T.GROUND, T.ALT, T.BREAK, T.USED, T.DOOR, T.SLIME, T.ICE, T.CACTUS, T.BONUS, T.POWER, T.PAD].forEach((t) => { CUBE_T[t] = 1; });
+[T.GROUND, T.ALT, T.BREAK, T.USED, T.DOOR, T.SLIME, T.ICE, T.CACTUS, T.BONUS, T.POWER, T.PAD, T.TNT].forEach((t) => { CUBE_T[t] = 1; });
 
 const ENV = {
   1: { sky: ['#58b0ff', '#cdefff'], hemi: [0xcfe8ff, 0x6a8a4a, 2.1], sun: [0xfff2d8, 2.4], fog: [0xcdefff, 55, 130], outdoor: true },
@@ -124,7 +124,7 @@ const R3D = {
   atlas(world) {
     if (this.atlases[world]) return this.atlases[world];
     const A = tileAtlas(world);
-    const keys = ['g0', 'g1', 'g2', 'gt0', 'gt1', 'gt2', 'top0', 'top1', 'top2', 'a0', 'a1', 'brk', 'used', 'door', 'slime', 'ice', 'qsand', 'cactus', 'pad', 'crate', 'bush', 'planks', 'glass'];
+    const keys = ['g0', 'g1', 'g2', 'gt0', 'gt1', 'gt2', 'top0', 'top1', 'top2', 'a0', 'a1', 'brk', 'used', 'door', 'slime', 'ice', 'qsand', 'cactus', 'pad', 'crate', 'bush', 'planks', 'glass', 'tnt', 'tnttop'];
     const [c, g] = mkCanvas(128, 128);
     const map = {};
     const e = 0.15 / 128;
@@ -385,10 +385,10 @@ const R3D = {
             if (air) this.decoTop(B('deco'), world, x, y + 1, h);
             break;
           }
-          case T.ALT: case T.BREAK: case T.USED: case T.DOOR: case T.SLIME: case T.ICE: case T.CACTUS: case T.PAD: {
-            const key = { [T.ALT]: 'a' + (v % 2), [T.BREAK]: 'brk', [T.USED]: 'used', [T.DOOR]: 'door', [T.SLIME]: 'slime', [T.ICE]: 'ice', [T.CACTUS]: 'cactus', [T.PAD]: 'pad' }[t];
+          case T.ALT: case T.BREAK: case T.USED: case T.DOOR: case T.SLIME: case T.ICE: case T.CACTUS: case T.PAD: case T.TNT: {
+            const key = { [T.ALT]: 'a' + (v % 2), [T.BREAK]: 'brk', [T.USED]: 'used', [T.DOOR]: 'door', [T.SLIME]: 'slime', [T.ICE]: 'ice', [T.CACTUS]: 'cactus', [T.PAD]: 'pad', [T.TNT]: 'tnt' }[t];
             const u = M[key];
-            this.block(B('s' + world), x, y, 1, { front: u, side: u, top: t === T.PAD ? M.pad : u, bottom: u }, cull, 1);
+            this.block(B('s' + world), x, y, 1, { front: u, side: u, top: t === T.TNT ? M.tnttop : u, bottom: u }, cull, 1);
             if (t === T.ALT && world === 2 && !cube(x, ty + 1) && h > 0.75) this.stalactite(B('deco'), x, y, h);
             if (t === T.CACTUS) for (let d = 0; d < D; d++) for (let k = 0; k < 2; k++) this.boxC(B('deco'), x - 0.08, y + 0.3 + k * 0.4, 0.2 - d, x, y + 0.34 + k * 0.4, 0.24 - d, [0.95, 0.93, 0.8]);
             break;
@@ -608,6 +608,10 @@ const R3D = {
       add(head, this.box(0.04, 0.22, 0.04), this.lam(0x6a727e), 0, 0.66, 0);
       add(head, this.box(0.1, 0.1, 0.1), glow(0xff3030), 0, 0.8, 0);
       add(head, this.box(0.46, 0.1, 0.02), glow(0xff3030), 0, 0.3, 0.285);
+    } else if (f === 'minero') {
+      add(armR, this.box(0.06, 0.6, 0.06), this.lam(0x6a4a2a), 0, -0.4, 0.2).rotation.x = 0.9;
+      const pick = add(armR, this.box(0.06, 0.08, 0.5), this.lam(0x8ec8f0), 0, -0.62, 0.38);
+      pick.rotation.x = 0.9;
     } else if (f === 'momia') {
       add(head, this.box(0.08, 0.06, 0.02), glow(0xffcc33), -0.12, 0.28, 0.285);
       add(head, this.box(0.08, 0.06, 0.02), glow(0xffcc33), 0.12, 0.28, 0.285);
@@ -953,6 +957,41 @@ const R3D = {
       v.update = (en) => { this.place(root, en); root.position.x += en.state === 'shake' ? (Game.frame % 4 < 2 ? -0.05 : 0.05) : 0; };
       return v;
     },
+    cofre(e) {
+      const root = new THREE.Group();
+      const W = this.lam(0xa8743a), D = this.lam(0x5a3a18), M = this.lam(0xd8d8e0);
+      root.add(this.mesh(this.box(0.86, 0.5, 0.7), [D, D, D, D, W, D], 0, 0.25, 0));
+      const lidPivot = new THREE.Group(); lidPivot.position.set(0, 0.5, -0.35); root.add(lidPivot);
+      const lid = this.mesh(this.box(0.86, 0.24, 0.7), [D, D, W, D, W, D], 0, 0.12, 0.35); lidPivot.add(lid);
+      root.add(this.mesh(this.box(0.14, 0.18, 0.04), M, 0, 0.48, 0.36));
+      const glow = this.mesh(this.box(0.7, 0.04, 0.55), this.bas(0xffd23f), 0, 0.5, 0); root.add(glow);
+      const v = { root, shadow: this.makeShadow(), shadowSize: 0.5 };
+      v.update = (en) => {
+        this.place(root, en);
+        root.rotation.y = -0.25;
+        lidPivot.rotation.x = -(en.openT / 20) * 1.7;
+        glow.visible = en.opened;
+        this.shadowFor(v, en);
+      };
+      return v;
+    },
+    tnt(e) {
+      const A = this.atlas(1);
+      const [cv, g] = mkCanvas(16, 16); g.drawImage(tileAtlas(1).tnt, 0, 0);
+      const mat = new THREE.MeshLambertMaterial({ map: this.tex(cv, 'tntm') , emissive: 0x000000 });
+      const root = new THREE.Group();
+      const m = this.mesh(this.box(1, 1, 1), mat, 0, 0.5, 0); root.add(m);
+      const v = { root, shadow: this.makeShadow(), shadowSize: 0.55, mat };
+      void A;
+      v.update = (en) => {
+        this.place(root, en);
+        const k = 1 + (en.fuse < 20 ? (20 - en.fuse) / 60 : 0);
+        m.scale.setScalar(k);
+        v.mat.emissive.setHex(Math.floor(en.fuse / 6) % 2 === 0 ? 0xaaaaaa : 0x000000);
+        this.shadowFor(v, en);
+      };
+      return v;
+    },
     caja(e) {
       const A = this.atlas(6);
       const [cv, g] = mkCanvas(16, 16); g.drawImage(tileAtlas(6).crate, 0, 0);
@@ -1166,6 +1205,11 @@ const R3D = {
         obj = this.mesh(this.box(0.42, 0.42, 0.42), new THREE.MeshLambertMaterial({ map: this.tex(cv, 'pcube'), emissive: 0x0a3a10 }));
         v.light = '#3fdc5a'; break;
       }
+      case 'note': {
+        const [cv, g] = mkCanvas(10, 12); g.drawImage(noteSprite(), 0, 0);
+        obj = this.mesh(this.geo('noteP', () => new THREE.PlaneGeometry(0.55, 0.66)), new THREE.MeshBasicMaterial({ map: this.tex(cv, 'notem'), side: THREE.DoubleSide, transparent: !!it.old, opacity: it.old ? 0.5 : 1 }));
+        v.spin = 0.03; v.light = '#ffe680'; break;
+      }
       case 'orb': {
         const c = ABILITY_INFO[it.ability].color;
         obj = new THREE.Group();
@@ -1331,6 +1375,30 @@ const R3D = {
     w.geometry.attributes.position.needsUpdate = true;
   },
 
+  syncPeeks(G) {
+    if (!this.peekPool) {
+      const [hc, hg] = mkCanvas(14, 13); drawVerityHead(hg, 0, 0);
+      const Y = this.lam(0xd8c860), face = new THREE.MeshLambertMaterial({ map: this.tex(hc, 'vface') });
+      this.peekPool = [0, 1].map(() => { const m = this.mesh(this.box(0.8, 0.74, 0.62), [Y, Y, Y, Y, face, Y]); m.visible = false; this.scene.add(m); return m; });
+    }
+    this.peekPool.forEach((m, i) => {
+      const pk = G.peeks[i];
+      m.visible = !!pk;
+      if (!pk) return;
+      const e = Math.sin((pk.t / 120) * Math.PI), out = Math.min(1, e * 1.6) * 0.55;
+      if (!pk.side) {
+        // Al fondo del bloque (delante de la pared del fondo), subiendo por encima de él.
+        m.position.set(pk.tx + 0.5, this.H - pk.ty - 0.5 + out * 1.5, 0.5 - this.DEPTH + 0.33);
+        m.rotation.y = 0; m.scale.setScalar(1.3);
+        return;
+      }
+      m.scale.setScalar(1);
+      const x = pk.side < 0 ? pk.tx + 0.4 - out : pk.tx + 0.6 + out;
+      m.position.set(x, this.H - pk.ty - 0.45, 0.05);
+      m.rotation.y = pk.side < 0 ? -0.5 : 0.5;
+    });
+  },
+
   syncGas(G) {
     const g = G.gas;
     this.gasMesh.visible = !!g;
@@ -1426,6 +1494,7 @@ const R3D = {
     this.syncParticles(G);
     this.syncWeather(G, cx, cy);
     this.syncGas(G);
+    this.syncPeeks(G);
     if (G.frame % 20 === 0 || !this.lavaSpots) this.lavaSpots = this.findLava(cx);
     this.syncLights(G, cx, cy);
     let boost = 0;
@@ -1450,6 +1519,7 @@ const R3D = {
     this.ringPool.forEach((r) => { r.visible = false; });
     this.ghostPool.forEach((r) => { r.visible = false; });
     this.weather.visible = false; this.gasMesh.visible = false; this.gasPuffs.forEach((p) => { p.visible = false; });
+    if (this.peekPool) this.peekPool.forEach((m) => { m.visible = false; });
     this.points.forEach((l) => { l.intensity = 0; });
     this.hemi.intensity = this.baseHemi;
     this.renderer.render(this.scene, this.camera);

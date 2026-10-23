@@ -53,6 +53,7 @@ const Game = {
     this.bannerObj = null; this.bumps = {}; this.powerBlocks = []; this.powerIdx = 0; this.nearSign = null;
     this.peekT = 400; this.thunderT = irand(500, 900); this.flashT = 0; this.superFlash = 0; this.doorMsgT = 0;
     this.run = { subs: 0, diamonds: [false, false, false], deaths: 0, damage: 0, frames: 0, kills: 0, gems: 0 };
+    this.pin = null;
     this.abil = new Set([...(L.def.abil || []), ...Save.data.abilities]);
     this.skin = Save.data.skin;
     const sk = SKINS.find((s) => s.id === this.skin) || SKINS[0];
@@ -117,6 +118,8 @@ const Game = {
       case 'd': en(Dron); break;
       case 'Z': this.enemies.push(new Carambano(cx, by)); break;
       case 'X': en(Caja); break;
+      case 'q': en(Cofre); break;
+      case 'note': it('note', { idx: s.note, old: !!Save.data.notes[s.note] }); break;
       case 'W': this.bossTrigger = { x: cx, y: by }; break;
       default: break;
     }
@@ -193,7 +196,25 @@ const Game = {
       case 'key': this.keys++; Sound.play('key'); this.floatText(cx, cy - 8, '¡LLAVE!', '#ffd23f'); break;
       case 'power': this.givePower(it.type); break;
       case 'orb': this.unlockAbility(it.ability); break;
+      case 'note': {
+        const first = !Save.data.notes[it.idx];
+        Save.data.notes[it.idx] = true; Save.save();
+        Sound.play('page'); this.burst(cx, cy, 12, '#ffe680', 1.5);
+        if (first) this.addSubs(10, cx, cy);
+        if (NOTES.every((n, i) => Save.data.notes[i])) Ach.unlock('notas');
+        UI.notePopup(it.idx, first);
+        break;
+      }
     }
+  },
+
+  showPin() {
+    const p = this.player;
+    if (!p || p.dead) return;
+    this.pin = { id: PINS[(this.pinIdx = ((this.pinIdx || 0) + 1) % PINS.length)], t: 0 };
+    Sound.play('pin');
+    Save.data.stats.pins++;
+    Ach.unlock('pin');
   },
 
   givePower(type) {
@@ -264,7 +285,8 @@ const Game = {
   },
 
   hitEnemy(e, dmg, how) {
-    if (!e.alive) return;
+    if (!e.alive || e.ignoreHits) return;
+    if (e.kind === 'cofre') { e.open(); return; }
     if (e.isVerity) { e.hitBy(how === 'stomp' ? 'stomp' : 'laser'); this.addSuper(0.05); return; }
     if (e.intangible && e.intangible()) return;
     if ((how === 'dash' || how === 'stomp') && e.hitCD > 0) return;
@@ -294,6 +316,8 @@ const Game = {
       const type = list[this.powerIdx++ % list.length];
       this.items.push(new Item('power', tx * TILE + 8, ty * TILE + 8, { type, rise: 16 }));
       Sound.play('bump');
+    } else if (t === T.TNT) {
+      this.igniteTile(tx, ty, 50);
     } else {
       this.bumps[key] = 6;
       Sound.play('bump');
@@ -308,7 +332,17 @@ const Game = {
     for (const [x, y] of this.powerBlocks) if (this.level.get(x, y) === T.USED) this.level.set(x, y, T.POWER);
   },
 
-  breakTile(tx, ty) {
+  // La TNT (como en Minecraft) se enciende y explota poco después.
+  igniteTile(tx, ty, fuse) {
+    if (this.level.get(tx, ty) !== T.TNT) return false;
+    this.level.set(tx, ty, T.AIR);
+    this.enemies.push(new TntPrimed(tx, ty, fuse || 60));
+    Sound.play('fuse');
+    return true;
+  },
+
+  breakTile(tx, ty, chain) {
+    if (this.level.get(tx, ty) === T.TNT) return this.igniteTile(tx, ty, chain ? irand(12, 26) : 50);
     if (this.level.get(tx, ty) !== T.BREAK) return false;
     this.level.set(tx, ty, T.AIR);
     for (let i = 0; i < 8; i++) {
@@ -393,14 +427,14 @@ const Game = {
     const p = this.player;
     if (owner !== 'player' && !p.dead && Math.hypot(p.cx - x, p.cy - y) < r) p.hurt(x);
     for (const e of this.enemies) if (e.alive && !e.isVerity && Math.hypot(e.cx - x, e.cy - y) < r) this.hitEnemy(e, dmg || 3, 'boom');
-    if (owner === 'player' && this.boss) {
+    if ((owner === 'player' || owner === 'tnt') && this.boss) {
       const B = this.boss;
       if (Math.abs(B.cx - x) < r + B.w / 2 && Math.abs(B.y + B.h / 2 - y) < r + B.h / 2) B.hit(dmg || 2, 'shot');
     }
     const R = Math.ceil(r / TILE);
     const cx = Math.floor(x / TILE), cy = Math.floor(y / TILE);
     for (let ty = cy - R; ty <= cy + R; ty++) for (let tx = cx - R; tx <= cx + R; tx++) {
-      if (Math.hypot(tx * TILE + 8 - x, ty * TILE + 8 - y) < r) this.breakTile(tx, ty);
+      if (Math.hypot(tx * TILE + 8 - x, ty * TILE + 8 - y) < r) this.breakTile(tx, ty, true);
     }
   },
 
@@ -454,7 +488,10 @@ const Game = {
     const record = !info.best || t < info.best;
     if (record) info.best = t;
     Save.data.stats.playFrames += t;
-    let trophies = (first ? 10 : 1) + newDiamonds * 3 + (def.boss && first ? 20 : 0);
+    // Jugador estelar (como en Brawl Stars): sin daño o con los 3 diamantes en la misma partida.
+    const star = this.run.damage === 0 || (!def.boss && this.run.diamonds.every(Boolean));
+    if (star) Save.data.stats.starPlayer++;
+    let trophies = (first ? 10 : 1) + newDiamonds * 3 + (def.boss && first ? 20 : 0) + (star ? 5 : 0);
     Save.data.trophies += trophies;
     const drops = [];
     if (first) drops.push(def.boss ? 2 : 0);
@@ -468,7 +505,7 @@ const Game = {
     if (def.speedGoal && t < def.speedGoal) Ach.unlock('speed');
     Ach.check();
     Save.save();
-    const result = { def, run: this.run, info, first, record: record && !first, newDiamonds, time: t, trophies, drops };
+    const result = { def, run: this.run, info, first, record: record && !first, newDiamonds, time: t, trophies, drops, star };
     if (def.final) UI.showEnding(result); else UI.showComplete(result);
   },
 
@@ -519,6 +556,8 @@ const Game = {
     if (this.state === 'menu' && this.demo) { this.demo.x += 0.45; return; }
     if (this.state !== 'play') return;
     if (Input.pressed('pause')) { UI.pause(); return; }
+    if (Input.pressed('emote')) this.showPin();
+    if (this.pin && ++this.pin.t > 110) this.pin = null;
     const p = this.player;
     if (!p.exiting && !p.dead) this.run.frames++;
 
@@ -604,6 +643,8 @@ const Game = {
       if (!e.alive || p.dead || p.exiting || !overlap(p, e)) continue;
       const fromTop = p.pounding || (p.vy > 0 && p.prevY + p.h <= e.y + 6);
       if (e.harmless) {
+        if (e.kind === 'cofre') { e.open(); continue; }
+        if (e.ignoreHits) continue;
         if (p.dashT > 0) this.hitEnemy(e, 3, 'dash');
         else if (fromTop) { this.hitEnemy(e, 2, 'stomp'); p.vy = -6; p.noCut = true; p.pounding = false; }
         continue;
@@ -698,21 +739,29 @@ const Game = {
 
   updatePeeks() {
     const L = this.level;
-    if (L.world === 3 && !this.boss && this.mode === 'level') {
+    // Verity se asoma por las esquinas: mucho en la mansión y, a veces, en los demás mundos.
+    if (!this.boss && this.mode === 'level') {
       if (--this.peekT <= 0) {
-        this.peekT = irand(420, 900);
-        for (let tries = 0; tries < 40; tries++) {
-          const tx = irand(Math.floor(this.cam.x / TILE) + 1, Math.floor((this.cam.x + VW) / TILE) - 1);
-          const ty = irand(Math.floor(this.cam.y / TILE) + 2, Math.floor((this.cam.y + VH) / TILE) - 2);
-          if (!L.solid(tx, ty) || !L.solid(tx, ty - 1)) continue;
-          const side = !L.solid(tx - 1, ty) ? -1 : !L.solid(tx + 1, ty) ? 1 : 0;
-          if (!side || Math.abs(tx * TILE - this.player.cx) < 56) continue;
-          this.peeks.push({ tx, ty, side, t: 0 });
+        this.peekT = L.world === 3 ? irand(420, 900) : irand(1300, 2600);
+        // Busca esquinas de pared visibles (bloque sólido con aire a un lado) o,
+        // en zonas abiertas, un trozo de suelo por detrás del que asomar la cabeza.
+        const walls = [], floors = [];
+        const x0 = Math.floor(this.cam.x / TILE) + 1, x1 = Math.floor((this.cam.x + VW) / TILE) - 1;
+        const y0 = Math.floor(this.cam.y / TILE) + 2, y1 = Math.floor((this.cam.y + VH) / TILE) - 1;
+        for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+          if (!L.solid(tx, ty) || Math.abs(tx * TILE + 8 - this.player.cx) < 56) continue;
+          if (L.solid(tx, ty - 1)) {
+            if (L.get(tx - 1, ty) === T.AIR) walls.push({ tx, ty, side: -1 });
+            else if (L.get(tx + 1, ty) === T.AIR) walls.push({ tx, ty, side: 1 });
+          } else if (L.get(tx, ty - 1) === T.AIR && L.get(tx, ty - 2) === T.AIR) floors.push({ tx, ty, side: 0 });
+        }
+        const spots = walls.length && (!floors.length || Math.random() < 0.6) ? walls : floors;
+        if (spots.length) {
+          this.peeks.push(Object.assign(choice(spots), { t: 0 }));
           Sound.play('heartbeat');
-          break;
         }
       }
-      if (--this.thunderT <= 0) { this.thunderT = irand(900, 1600); this.flashT = 14; Sound.play('thunder'); }
+      if (L.world === 3 && --this.thunderT <= 0) { this.thunderT = irand(900, 1600); this.flashT = 14; Sound.play('thunder'); }
     }
     for (const pk of this.peeks) pk.t++;
     this.peeks = this.peeks.filter((pk) => pk.t < 120);

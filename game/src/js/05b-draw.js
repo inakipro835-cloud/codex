@@ -80,6 +80,7 @@ Object.assign(Game, {
           case T.CACTUS: img = A.cactus; break;
           case T.BUSH: img = A.bush; break;
           case T.PAD: img = A.pad; break;
+          case T.TNT: img = A.tnt; break;
           default: continue;
         }
         const bump = this.bumps[tx + ',' + ty];
@@ -117,6 +118,14 @@ Object.assign(Game, {
     const head = sprite('vhead', 14, 13, (g) => drawVerityHead(g, 0, 0));
     for (const pk of this.peeks) {
       const e = Math.sin((pk.t / 120) * Math.PI);
+      if (!pk.side) {
+        // Asoma por detrás del suelo: solo se ve la parte que queda por encima del bloque.
+        const top = Math.round(pk.ty * TILE - camY), rise = Math.min(1, e * 1.6) * 12;
+        ctx.save(); ctx.beginPath(); ctx.rect(Math.round(pk.tx * TILE - camX) - 2, top - 16, 20, 16); ctx.clip();
+        ctx.drawImage(head, Math.round(pk.tx * TILE + 1 - camX), Math.round(top + 3 - rise));
+        ctx.restore();
+        continue;
+      }
       const out = Math.min(1, e * 1.6) * 9;
       const x = pk.side < 0 ? pk.tx * TILE + 2 - out : pk.tx * TILE + 16 - 12 + out;
       ctx.save();
@@ -361,6 +370,10 @@ Object.assign(Game, {
         bar(x, s.y, sw, 2.2 * u, k, i < p.ammo ? '#ff9a1a' : 'rgba(255,154,26,0.45)');
       }
       if (p.hidden) text('ESCONDIDO', s.x, s.y - 6 * u, 6 * u, '#7dff8a', 'center');
+      if (this.pin) {
+        const k = Math.min(1, this.pin.t / 6) * (this.pin.t > 95 ? Math.max(0, (110 - this.pin.t) / 15) : 1);
+        if (k > 0) drawPin(g, this.pin.id, s.x, s.y - 20 * u, 12 * u * k);
+      }
     }
     for (const t of this.texts) {
       g.globalAlpha = Math.min(1, t.life / 20);

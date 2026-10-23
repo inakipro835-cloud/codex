@@ -72,12 +72,13 @@ const Save = {
       skins: ['clasico'],
       skin: 'clasico',
       ach: {},
-      stats: { stomps: 0, kills: 0, laserKills: 0, shotKills: 0, deaths: 0, jumps: 0, dashes: 0, playFrames: 0, bossWins: 0, supers: 0, gemsTotal: 0, dropsOpened: 0, bushKills: 0, legendaries: 0 },
+      stats: { stomps: 0, kills: 0, laserKills: 0, shotKills: 0, deaths: 0, jumps: 0, dashes: 0, playFrames: 0, bossWins: 0, supers: 0, gemsTotal: 0, dropsOpened: 0, bushKills: 0, legendaries: 0, chests: 0, tnt: 0, starPlayer: 0, pins: 0 },
       settings: { music: true, sfx: true, vibrate: true, shake: true, controls: 'auto', ctrlScale: 1, ctrlAlpha: 0.6, graphics: '3d' },
       gems: 0,               // gemas (moneda especial)
       trophies: 0,
       trophyClaimed: [],
       drops: [],             // Kikin Drops sin abrir (rareza inicial)
+      notes: [],             // notas del diario de Verity encontradas
       daily: { last: '', streak: 0 },
       endlessBest: 0,
     };
@@ -123,7 +124,7 @@ const Save = {
 
 // ---------- Controles (teclado, táctil y mando) ----------
 const Input = {
-  actions: ['left', 'right', 'up', 'down', 'jump', 'dash', 'fire', 'super', 'pause'],
+  actions: ['left', 'right', 'up', 'down', 'jump', 'dash', 'fire', 'super', 'emote', 'pause'],
   keyMap: {
     ArrowLeft: ['left'], KeyA: ['left'],
     ArrowRight: ['right'], KeyD: ['right'],
@@ -133,6 +134,7 @@ const Input = {
     ShiftLeft: ['dash'], ShiftRight: ['dash'], KeyX: ['dash'], KeyL: ['dash'],
     KeyJ: ['fire'], KeyC: ['fire'], KeyF: ['fire'],
     KeyQ: ['super'], KeyE: ['super'], KeyV: ['super'],
+    KeyG: ['emote'], KeyT: ['emote'],
     Escape: ['pause'], KeyP: ['pause'],
   },
   codes: new Set(),
@@ -176,6 +178,7 @@ const Input = {
       if (b(2) || b(6)) p.fire = true;
       if (b(3) || b(4)) p.super = true;
       if (b(9)) p.pause = true;
+      if (b(8)) p.emote = true;
       if (Object.keys(p).length) this.usingPad = true;
     }
   },

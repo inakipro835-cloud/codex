@@ -180,3 +180,63 @@ const EXTRA_SPR = {
     for (let y = 0; y < 14; y++) { const w = Math.max(1, 8 - Math.floor(y / 2)); px(g, y % 3 ? '#bfeaff' : '#e8faff', 4 - w / 2, y, w, 1); }
   }),
 };
+
+// ---------- Referencias: Minecraft, Brawl Stars y el mod Verity ----------
+SKIN_PAL.minero = { skin: '#c8936a', skin2: '#b07e58', hair: '#3a2614', hair2: '#2a1a0c', shirt: '#2aa8b8', shirt2: '#1f8a98', pants: '#3a4aa8', pants2: '#2c3a8a', shoes: '#5a5a5a', eye: '#3a2a6a', eyeW: '#ffffff', mouth: '#8a5a44', feature: 'minero' };
+T.TNT = 19;
+SOLID[T.TNT] = 1;
+
+function chestSprite(open) {
+  return sprite('chest' + (open ? 1 : 0), 16, 14, (g) => {
+    px(g, '#3a2410', 0, 4, 16, 10); px(g, '#a8743a', 1, 5, 14, 8); px(g, '#8a5a2a', 1, 9, 14, 1);
+    if (open) { px(g, '#3a2410', 0, 0, 16, 3); px(g, '#c8904a', 1, 1, 14, 1); px(g, '#ffd23f', 3, 5, 10, 2); }
+    else { px(g, '#3a2410', 0, 3, 16, 3); px(g, '#c8904a', 1, 4, 14, 1); }
+    px(g, '#d8d8e0', 7, 6, 2, 3); px(g, '#555', 7, 8, 2, 1);
+  });
+}
+
+function noteSprite() {
+  return sprite('note', 10, 12, (g) => {
+    px(g, '#5a4a2a', 0, 0, 10, 12); px(g, '#f4ecd0', 1, 1, 8, 10);
+    for (let y = 3; y < 10; y += 2) px(g, '#8a7a5a', 2, y, 6, 1);
+    px(g, '#d8c860', 6, 8, 2, 2); px(g, '#1a1a1a', 6, 8, 1, 1);
+  });
+}
+
+// Pines (como los emotes de Brawl Stars) para mostrar encima de Kikin.
+const PINS = ['feliz', 'risa', 'enojado', 'triste', 'gg', 'verity'];
+function drawPin(g, id, x, y, r) {
+  g.save();
+  g.translate(x, y);
+  g.fillStyle = '#ffffff'; g.strokeStyle = '#000000'; g.lineWidth = r * 0.12;
+  g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(-r * 0.25, r * 0.92); g.lineTo(0, r * 1.35); g.lineTo(r * 0.25, r * 0.92); g.fill(); g.stroke();
+  const face = { feliz: '#ffd23f', risa: '#ffd23f', enojado: '#ff4a3a', triste: '#6ab0ff', verity: '#d8c860' }[id];
+  if (id === 'gg') {
+    g.fillStyle = '#3ddc5a'; g.font = 'bold ' + Math.round(r * 0.95) + 'px "Trebuchet MS", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = r * 0.14; g.strokeText('GG', 0, r * 0.06); g.fillText('GG', 0, r * 0.06);
+    g.restore();
+    return;
+  }
+  g.fillStyle = face; g.beginPath(); g.arc(0, 0, r * 0.78, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = '#1a1a1a';
+  const eye = (ex, ey, w, h) => g.fillRect(ex - w / 2, ey - h / 2, w, h);
+  if (id === 'verity') {
+    eye(-r * 0.28, -r * 0.18, r * 0.24, r * 0.26); eye(r * 0.28, -r * 0.22, r * 0.24, r * 0.32);
+    g.fillRect(-r * 0.5, r * 0.12, r, r * 0.3); g.fillStyle = '#ffffff'; g.fillRect(-r * 0.42, r * 0.16, r * 0.84, r * 0.2);
+  } else if (id === 'risa') {
+    g.lineWidth = r * 0.1; g.beginPath(); g.moveTo(-r * 0.42, -r * 0.2); g.lineTo(-r * 0.2, -r * 0.1); g.lineTo(-r * 0.42, 0); g.stroke();
+    g.beginPath(); g.moveTo(r * 0.42, -r * 0.2); g.lineTo(r * 0.2, -r * 0.1); g.lineTo(r * 0.42, 0); g.stroke();
+    g.beginPath(); g.arc(0, r * 0.12, r * 0.4, 0, Math.PI); g.fill();
+    g.fillStyle = '#6ab0ff'; eye(-r * 0.55, r * 0.05, r * 0.14, r * 0.3); eye(r * 0.55, r * 0.05, r * 0.14, r * 0.3);
+  } else {
+    eye(-r * 0.28, -r * 0.16, r * 0.16, r * 0.22); eye(r * 0.28, -r * 0.16, r * 0.16, r * 0.22);
+    g.lineWidth = r * 0.1; g.beginPath();
+    if (id === 'feliz') g.arc(0, r * 0.05, r * 0.38, 0.15 * Math.PI, 0.85 * Math.PI);
+    else g.arc(0, r * 0.55, r * 0.32, 1.15 * Math.PI, 1.85 * Math.PI);
+    g.stroke();
+    if (id === 'enojado') { g.beginPath(); g.moveTo(-r * 0.45, -r * 0.42); g.lineTo(-r * 0.12, -r * 0.3); g.moveTo(r * 0.45, -r * 0.42); g.lineTo(r * 0.12, -r * 0.3); g.stroke(); }
+    if (id === 'triste') { g.fillStyle = '#ffffff'; eye(-r * 0.3, r * 0.12, r * 0.1, r * 0.2); }
+  }
+  g.restore();
+}

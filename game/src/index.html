@@ -148,6 +148,18 @@ input[type=range] { width: 120px; accent-color: var(--green); }
 /* HUD y controles */
 #btn-pause { position: fixed; z-index: 6; top: max(8px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 44px; height: 44px; border-radius: 12px; border: 3px solid #000; background: rgba(20,20,30,0.6); color: #fff; font: 900 18px var(--font); display: none; cursor: pointer; }
 #btn-pause.show { display: block; }
+#btn-pin { position: fixed; z-index: 6; top: max(8px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 52px); width: 44px; height: 44px; border-radius: 12px; border: 3px solid #000; background: rgba(20,20,30,0.6); display: none; cursor: pointer; padding: 0; }
+#btn-pin.show { display: flex; align-items: center; justify-content: center; }
+#btn-pin canvas { width: 34px; height: 34px; }
+h1.logo { position: relative; }
+.splash { position: absolute; right: -1.1em; top: -0.35em; font-size: clamp(11px, 3.6vh, 17px); color: #ffff55; white-space: nowrap; transform: rotate(-16deg); text-shadow: 2px 2px 0 #3f3f00; letter-spacing: 0; animation: splash 0.5s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes splash { from { transform: rotate(-16deg) scale(0.92); } to { transform: rotate(-16deg) scale(1.06); } }
+.btn.diary { background: #8a7a2a; }
+.note-card { background: #f4ecd0; color: #3a2a10; border: 3px solid #5a4a2a; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.4; box-shadow: 0 3px 0 #000; }
+.note-card.missing { background: #2a2a34; color: #8a8a9a; border-color: #000; font-family: var(--font); font-size: 13px; }
+.note-card b { color: #8a1a1a; }
+.refs { grid-column: 1 / -1; font-size: 12px; color: var(--muted); line-height: 1.5; background: rgba(0,0,0,0.35); border-radius: 10px; padding: 8px 12px; }
+.refs b { color: #fff; }
 #touch { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none; }
 .tb[data-act=fire] { right: calc(var(--tb) * 1.36); bottom: calc(var(--tb) * 1.05); border-color: #ff9a1a; background: rgba(120,50,0,0.5); }
 .tb[data-act=super] { right: calc(var(--tb) * 0.12); bottom: calc(var(--tb) * 1.4); width: calc(var(--tb) * 0.95); height: calc(var(--tb) * 0.95); border-color: #666; color: #999; background: rgba(40,40,40,0.5); font-size: calc(var(--tb) * 0.17); }
@@ -221,6 +233,7 @@ input[type=range] { width: 120px; accent-color: var(--green); }
 <canvas id="game3d"></canvas>
 <canvas id="game"></canvas>
 <button id="btn-pause" aria-label="Pausa">II</button>
+<button id="btn-pin" aria-label="Pin"><canvas width="40" height="40"></canvas></button>
 
 <div id="touch">
   <div class="pad pad-l">
@@ -241,7 +254,7 @@ input[type=range] { width: 120px; accent-color: var(--green); }
     <div class="title-wrap">
       <div class="brand">
         <canvas id="logo-avatar" class="px" width="128" height="128"></canvas>
-        <h1 class="logo">KikinJuega</h1>
+        <h1 class="logo">KikinJuega<span class="splash" id="splash"></span></h1>
         <div class="logo-sub">LA AVENTURA</div>
         <div class="tagline">¡Escapa de Verity!</div>
         <div class="wallet"><img class="subicon px" data-icon="sub" alt=""><b id="title-subs">0</b><img class="subicon px" data-icon="gem" alt=""><b id="title-gems">0</b><img class="subicon px" data-icon="trophy" alt=""><b id="title-trophies">0</b></div>
@@ -251,11 +264,11 @@ input[type=range] { width: 120px; accent-color: var(--green); }
         <button class="btn" data-ui="levels">NIVELES</button>
         <button class="btn" data-ui="endless">MODO INFINITO</button>
         <div class="row"><button class="btn" data-ui="shop">TIENDA</button><button class="btn drops" data-ui="drops">CAJAS <span class="badge-n" id="drops-n">0</span></button></div>
-        <div class="row"><button class="btn" data-ui="trophy">TROFEOS</button><button class="btn" data-ui="ach">LOGROS</button></div>
+        <div class="row"><button class="btn" data-ui="trophy">TROFEOS</button><button class="btn" data-ui="ach">LOGROS</button><button class="btn diary" data-ui="diary">DIARIO</button></div>
         <div class="row"><button class="btn" data-ui="settings">AJUSTES</button><button class="btn yt" data-ui="channel">CANAL ▶</button></div>
       </nav>
     </div>
-    <div class="foot">Juego fan del canal de YouTube <b>@KikinJuega_YT</b> · v2.0</div>
+    <div class="foot">Juego fan del canal de YouTube <b>@KikinJuega_YT</b> · v2.1</div>
   </section>
 
   <section id="scr-levels" class="screen solid">
@@ -281,6 +294,11 @@ input[type=range] { width: 120px; accent-color: var(--green); }
   <section id="scr-drops" class="screen solid">
     <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>KIKIN DROPS</h2><span class="pill" id="drops-left"></span></header>
     <div class="drop-stage" id="drop-stage"></div>
+  </section>
+
+  <section id="scr-diary" class="screen solid">
+    <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>DIARIO DE VERITY</h2><span class="pill" id="diary-count"></span></header>
+    <div class="scroll" id="diary-list"></div>
   </section>
 
   <section id="scr-trophy" class="screen solid">

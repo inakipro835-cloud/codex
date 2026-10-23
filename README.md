@@ -9,8 +9,8 @@ Juego de plataformas 2.5D para móvil inspirado en el canal de YouTube
 - **En el navegador (HTML):** abre `dist/kikinjuega.html` en el móvil (en horizontal) o en el PC.
   Es un solo archivo y funciona sin internet.
 - **En Android (APK):** copia `dist/KikinJuega.apk` al móvil e instálalo
-  (Android te pedirá permitir "instalar apps de origen desconocido"). La versión 2.0 se instala
-  encima de la 1.0 sin perder la partida.
+  (Android te pedirá permitir "instalar apps de origen desconocido"). La versión 2.1 se instala
+  encima de las anteriores sin perder la partida.
 
 ### Controles
 
@@ -22,6 +22,7 @@ Juego de plataformas 2.5D para móvil inspirado en el canal de YouTube
 | SÚPER (cuando la barra está llena) | SÚPER | Q / E / V | Y / LB |
 | Dash | DASH | Shift / X | B |
 | Golpe al suelo / bajar de plataformas | ▼ | S / ↓ | Abajo |
+| Pin (emoticono) | 🙂 | G / T | Select |
 | Pausa | II | Esc / P | Start |
 
 ## Qué trae
@@ -46,8 +47,19 @@ Juego de plataformas 2.5D para móvil inspirado en el canal de YouTube
   drones y Verity. Los más duros tienen barra de vida.
 - **Habilidades que se desbloquean:** doble salto, dash, salto en pared y golpe al suelo.
 - **Modo Infinito:** el mundo se genera solo y pasa por los 6 temas mientras huyes de Verity.
-- **15 skins** (8 normales, 6 de la Arena y Kikin Verity), **33 logros**, recompensa diaria,
-  3 diamantes escondidos por nivel y récords de tiempo.
+- **16 skins** (9 normales con Kikin Minero, 6 de la Arena y Kikin Verity), **38 logros**,
+  recompensa diaria, 3 diamantes escondidos por nivel y récords de tiempo.
+- **Referencias y homenajes:**
+  - *Minecraft:* bloques de **TNT** que explotan en cadena (rómpelos con un disparo o desde abajo),
+    **cofres** con premios, la skin **Kikin Minero** con pico, textos amarillos en el título
+    ("¡Verity te está mirando!") y la pantalla "¡HAS MUERTO!".
+  - *Mod Verity:* el **Diario** con 9 notas escondidas que cuentan qué pasó al instalar el mod
+    (y una nota final al terminar el juego). Verity se asoma por las esquinas y por detrás del
+    suelo en todos los mundos, no solo en la mansión.
+  - *Brawl Stars:* **pines** (emoticonos) que puedes lanzar mientras juegas, la pantalla
+    "¡VICTORIA!", el premio **Jugador Estelar** (+5 trofeos si no te dan o coges todos los
+    diamantes) y carteles que hablan de Atrapagemas, Supervivencia y las peleas de jefe.
+  - En *Ajustes* hay una sección de **Referencias** con los créditos de cada juego.
 - Música y efectos chiptune generados en el propio juego, vibración, y la partida se guarda sola.
 
 ## Estructura

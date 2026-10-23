@@ -49,6 +49,7 @@ const SKINS = [
   { id: 'dorado', name: 'Kikin Dorado', price: 600, attack: 'blaster', desc: 'Brilla como un trofeo de YouTube.' },
   { id: 'diamante', name: 'Kikin Diamante', price: 800, attack: 'escopeta', desc: 'Hecho de diamante puro.' },
   { id: 'arcoiris', name: 'Kikin Arcoíris', price: 1200, attack: 'dagas', desc: 'Todos los colores a la vez.' },
+  { id: 'minero', name: 'Kikin Minero', price: 300, attack: 'puno', desc: 'Homenaje al minero más famoso de los juegos de bloques. ¡Pica fuerte con su pico!' },
   { id: 'luchador', name: 'Kikin Luchador', price: 30, currency: 'gems', brawl: true, attack: 'puno', desc: 'Máscara de lucha libre y puños de acero.' },
   { id: 'vaquero', name: 'Kikin Vaquero', price: 40, currency: 'gems', brawl: true, attack: 'blaster', desc: 'El pistolero más rápido de la Arena.' },
   { id: 'cactus', name: 'Kikin Cactus', price: 50, currency: 'gems', brawl: true, attack: 'escopeta', desc: 'Dispara espinas en abanico. ¡No lo abraces!' },
@@ -152,6 +153,7 @@ function drawKikin(g, s, o) {
   if (f === 'robot') { P('#ff3030', 5, 3, 7, 2); P('#ffffff', 6, 3, 1, 1); P('#6a727e', 7, -1, 1, 1); P('#ff3030', 7, 0, 1, 1); }
   if (f === 'momia') { P('#a49a7c', 4, 2, 8, 1); P('#a49a7c', 4, 5, 8, 1); P('#aaa082', 4, 10, 8, 1); P('#aaa082', 4, 13, 8, 1); }
   if (f === 'yeti') { P('#a8d8f0', 5, 3, 6, 4); P('#1c2a4a', 6, 4); P('#1c2a4a', 9, 4); P('#ffffff', 7, 6, 2, 1); }
+  if (f === 'minero') { P('#3a2614', 4, 0, 8, 2); P('#3a2614', 4, 2, 2, 2); P('#6a4a2a', 13, 8, 1, 8); P('#8ec8f0', 11, 7, 4, 1); P('#8ec8f0', 11, 8, 1, 1); P('#8ec8f0', 14, 8, 1, 1); }
   if (f === 'shine') { P('rgba(255,255,255,0.8)', 10, 1, 1, 2); P('rgba(255,255,255,0.6)', 10, 9, 1, 3); }
   // brazo de delante
   if (!o.noArms) { P(s.shirt, 12, 8 + ra, 2, 6); P(s.skin, 12, 14 + ra, 2, 2); }
@@ -648,6 +650,17 @@ function tileAtlas(world) {
     px(g, '#5a3418', 0, 0, 16, 16); speckle(g, 1, 1, 14, 14, ['#b07a3e', '#a06c34', '#bc8648'], 21);
     px(g, '#7a4a22', 1, 7, 14, 2); px(g, '#7a4a22', 7, 1, 2, 14);
     px(g, '#3fdc5a', 5, 5, 6, 6); px(g, '#9affa8', 6, 6, 2, 2); px(g, '#1f8a34', 5, 10, 6, 1);
+  });
+  tile('tnt', (g) => {
+    px(g, '#d8281e', 0, 0, 16, 16);
+    for (let x = 0; x < 16; x += 4) px(g, '#b01e16', x, 0, 2, 16);
+    px(g, '#f4f0e8', 0, 5, 16, 6); px(g, '#c8c0b0', 0, 10, 16, 1);
+    drawMap(g, ['###.#..#.###', '.#..##.#..#.', '.#..#.##..#.', '.#..#..#..#.'], { '#': '#1a1a1a' }, 2, 6);
+    px(g, '#7a1410', 0, 15, 16, 1);
+  });
+  tile('tnttop', (g) => {
+    px(g, '#d8281e', 0, 0, 16, 16); px(g, '#f4f0e8', 2, 2, 12, 12); px(g, '#c8c0b0', 2, 13, 12, 1);
+    px(g, '#3a3a3a', 6, 6, 4, 4); px(g, '#ffb020', 7, 7, 2, 2);
   });
   tile('glass', (g) => {
     px(g, '#d8f0ff', 0, 0, 16, 16); px(g, 'rgba(120,180,220,0.5)', 1, 1, 14, 14);

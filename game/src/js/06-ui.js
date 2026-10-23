@@ -34,6 +34,18 @@ const ACHIEVEMENTS = [
   { id: 'dash100', name: 'Turbo', desc: 'Usa el dash 100 veces.', goal: 100, stat: 'dashes', reward: 30 },
   { id: 'deaths10', name: 'Nunca te rindas', desc: 'Muere 10 veces. ¡Sigue intentándolo!', goal: 10, stat: 'deaths', reward: 15 },
   { id: 'daily3', name: 'Fan fiel', desc: 'Reclama la recompensa diaria 3 días seguidos.', reward: 50 },
+  { id: 'tnt5', name: '¡Boom, como en Minecraft!', desc: 'Haz explotar 5 bloques de TNT.', goal: 5, stat: 'tnt', reward: 30 },
+  { id: 'cofres10', name: 'Saqueador de cofres', desc: 'Abre 10 cofres.', goal: 10, stat: 'chests', reward: 40 },
+  { id: 'notas', name: 'Investigador de Verity', desc: 'Encuentra las 9 notas del diario de Verity.', reward: 150 },
+  { id: 'pin', name: '¡GG!', desc: 'Usa un pin, como en Brawl Stars.', reward: 10 },
+  { id: 'estelar5', name: 'Jugador Estelar', desc: 'Consigue 5 veces el título de Jugador Estelar.', goal: 5, stat: 'starPlayer', reward: 60 },
+];
+
+// Frases amarillas del título, como en la pantalla de inicio de Minecraft.
+const SPLASHES = [
+  '¡Ahora en 2.5D!', '¡Sobreviví al mod Verity!', '¡Hecho de bloques!', '¡Abre tus Kikin Drops!', '¡Como Brawl Stars, pero con Kikin!',
+  '¡No mires a los lados!', '¡74 suscriptores y subiendo!', '¡Suscríbete!', '¡Atrapagemas!', '¡Sssss... BOOM!', '¡Diamantes!',
+  '¡Verity te está mirando!', '¡GG!', '¡También con mando!', '¡1K visitas!', '¡Activa la campanita!', '¡Cuidado con la TNT!', '¡Jugador Estelar!',
 ];
 
 const TROPHY_ROAD = [
@@ -113,6 +125,8 @@ const UI = {
       this.action(b.dataset.ui, b);
     });
     this.$('#btn-pause').addEventListener('click', () => { Sound.resume(); this.pause(); });
+    drawPin(this.$('#btn-pin canvas').getContext('2d'), 'feliz', 20, 18, 14);
+    this.$('#btn-pin').addEventListener('click', () => { Sound.resume(); Game.showPin(); });
     const unlockAudio = () => Sound.resume();
     window.addEventListener('pointerdown', unlockAudio);
     window.addEventListener('keydown', unlockAudio);
@@ -139,6 +153,7 @@ const UI = {
       case 'shop': this.showShop(); break;
       case 'drops': this.showDrops(); break;
       case 'trophy': this.showTrophies(); break;
+      case 'diary': this.showDiary(); break;
       case 'ach': this.showAch(); break;
       case 'settings': this.settingsFrom = 'title'; this.showSettings(); break;
       case 'settings-pause': this.settingsFrom = 'pause'; this.showSettings(); break;
@@ -182,6 +197,7 @@ const UI = {
     Save.save();
     Game.toMenu();
     this.refreshWallet();
+    this.$('#splash').textContent = choice(SPLASHES);
     this.show('title');
     const r = this.claimDaily();
     if (r) {
@@ -530,11 +546,17 @@ const UI = {
     rb.onclick = () => this.confirmReset();
     rs.appendChild(rb); list.appendChild(rs);
     list.appendChild(this.el('div', 'help',
-      '<b>Teclado:</b> ← → o A/D moverse · Espacio/W saltar · J/C/F atacar · Q/E/V SÚPER · Shift/X dash · ↓/S golpe al suelo (y bajar de plataformas) · Esc pausa. ' +
+      '<b>Teclado:</b> ← → o A/D moverse · Espacio/W saltar · J/C/F atacar · Q/E/V SÚPER · Shift/X dash · ↓/S golpe al suelo (y bajar de plataformas) · G/T pin · Esc pausa. ' +
       '<b>Mando:</b> A saltar, X atacar, Y/LB súper, B dash. ' +
       '<b>Combate:</b> tienes 3 disparos que se recargan solos. Al golpear enemigos se llena el SÚPER. ' +
       '<b>Gráficos:</b> si el juego va lento en tu móvil, elige «Clásico 2D». ' +
       'Juego fan hecho para el canal de YouTube <b>@KikinJuega_YT</b>.'));
+    list.appendChild(this.el('div', 'refs',
+      '<b>Referencias y homenajes:</b> ' +
+      '<b>Minecraft</b> (Mojang Studios): el mundo de bloques, zombis, esqueletos, arañas, explotones que hacen «sssss», TNT, cofres, diamantes y antorchas. ' +
+      '<b>Brawl Stars</b> (Supercell): gemas, cubos de poder, Súper, trofeos, Kikin Drops, pines, Jugador Estelar y los modos Atrapagemas y Supervivencia. ' +
+      '<b>Mod Verity</b> de Minecraft: Verity y su sonrisa, como en el primer video del canal. ' +
+      'KikinJuega: La Aventura es un juego fan sin relación oficial con Mojang, Microsoft ni Supercell. Los personajes son dibujos propios inspirados en esos juegos.'));
     this.show('settings');
   },
 
@@ -566,6 +588,32 @@ const UI = {
     this.show('popup');
   },
 
+  notePopup(idx, first) {
+    Game.state = 'popup';
+    Input.clear();
+    const found = NOTES.filter((n, i) => Save.data.notes[i]).length;
+    this.popup(first ? '¡NOTA ENCONTRADA!' : 'NOTA DEL DIARIO', '<div class="note-card">' + NOTES[idx].text + '</div><p>Diario de Verity: ' + found + '/' + NOTES.length + (first ? ' · +10 subs' : '') + '</p>', noteSprite(), () => {
+      Input.clear();
+      Game.state = 'play';
+      this.hideScreens();
+    }, 'SEGUIR');
+  },
+
+  showDiary() {
+    const list = this.$('#diary-list');
+    list.innerHTML = '';
+    const found = NOTES.filter((n, i) => Save.data.notes[i]).length;
+    this.$('#diary-count').textContent = found + '/' + NOTES.length;
+    list.appendChild(this.el('p', '', 'Kikin instaló el MOD VERITY en Minecraft... y algo salió del juego. Encuentra las notas escondidas por los niveles para descubrir la historia.'));
+    NOTES.forEach((n, i) => {
+      list.appendChild(Save.data.notes[i]
+        ? this.el('div', 'note-card', n.text)
+        : this.el('div', 'note-card missing', 'Nota ' + (i + 1) + ': ??? — escondida en el nivel ' + n.lv));
+    });
+    if (Save.data.ach.campeon) list.appendChild(this.el('div', 'note-card', '<b>' + FINAL_NOTE + '</b>'));
+    this.show('diary');
+  },
+
   abilityPopup(a) {
     const info = ABILITY_INFO[a];
     Game.state = 'popup';
@@ -588,7 +636,8 @@ const UI = {
     const p = this.$('#done-panel');
     const states = r.run.diamonds.map((d, i) => (d ? 2 : r.info.diamonds[i] ? 1 : 0));
     const next = Game.levelIndex + 1 < LEVELS.length ? Game.levelIndex + 1 : -1;
-    p.innerHTML = '<h2>¡NIVEL COMPLETADO!</h2><p>' + r.def.id + ' · ' + r.def.name + '</p>' +
+    p.innerHTML = '<h2>¡VICTORIA!</h2><p>Nivel completado · ' + r.def.id + ' · ' + r.def.name + '</p>' +
+      (r.star ? '<span class="badge gold">★ JUGADOR ESTELAR ★ +5 trofeos</span>' : '') +
       (r.def.boss ? '' : '<div class="big-dias">' + this.diaImgs(states) + '</div>') +
       '<div class="stats"><span>Subs conseguidos</span><b>+' + r.run.subs + '</b><span>Tiempo</span><b>' + fmtTime(r.time) + '</b>' +
       '<span>Enemigos</span><b>' + r.run.kills + '</b><span>Caídas</span><b>' + r.run.deaths + '</b>' +
@@ -618,6 +667,7 @@ const UI = {
       '<div class="stats"><span>Tiempo del jefe</span><b>' + fmtTime(r.time) + '</b><span>Diamantes totales</span><b>' + Save.diamondCount() + '/' + TOTAL_DIAMONDS + '</b><span>Trofeos</span><b>' + Save.data.trophies + '</b></div>' +
       this.rewardsLine(r) +
       '<span class="badge gold">SKIN «KIKIN ROBOT» DESBLOQUEADA</span>' +
+      '<div class="note-card">' + FINAL_NOTE + '</div>' +
       '<p>Sigue jugando en el Modo Infinito, abre tus Kikin Drops o busca los diamantes que te faltan.</p>';
     const row = this.el('div', 'row');
     const menu = this.el('button', 'btn', 'MENÚ');
@@ -686,6 +736,7 @@ const UI = {
     const playing = Game.state === 'play' && !this.cur;
     this.$('#touch').classList.toggle('show', playing && this.touchEnabled());
     this.$('#btn-pause').classList.toggle('show', playing);
+    this.$('#btn-pin').classList.toggle('show', playing);
   },
 
   // Muestra solo los botones de los poderes que tienes.

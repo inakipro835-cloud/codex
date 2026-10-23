@@ -130,6 +130,9 @@ const Sound = (() => {
     crack() { noise(0.25, 0.4, 'highpass', 1800); tone('triangle', 1400, 300, 0.2, 0.2); },
     snow() { noise(0.1, 0.25, 'lowpass', 1200); },
     gas() { tone('sine', 90, 70, 0.3, 0.3); },
+    chest() { tone('square', 200, 160, 0.08, 0.2); [659, 784, 988, 1319].forEach((f, i) => tone('triangle', f, f, 0.1, 0.25, 0.08 + i * 0.05)); },
+    page() { noise(0.15, 0.2, 'highpass', 3000); tone('sine', 880, 1100, 0.2, 0.15, 0.05); },
+    pin() { tone('square', 988, 1319, 0.08, 0.2); tone('square', 1568, 1568, 0.08, 0.15, 0.08); },
     trophy() { [659, 880, 1109, 1319].forEach((f, i) => tone('triangle', f, f, 0.14, 0.3, i * 0.07)); },
     thunder() { noise(1.6, 0.45, 'lowpass', 500, 0, null, 60); noise(0.3, 0.25, 'highpass', 2000); },
   };

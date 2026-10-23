@@ -148,6 +148,18 @@ input[type=range] { width: 120px; accent-color: var(--green); }
 /* HUD y controles */
 #btn-pause { position: fixed; z-index: 6; top: max(8px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 44px; height: 44px; border-radius: 12px; border: 3px solid #000; background: rgba(20,20,30,0.6); color: #fff; font: 900 18px var(--font); display: none; cursor: pointer; }
 #btn-pause.show { display: block; }
+#btn-pin { position: fixed; z-index: 6; top: max(8px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 52px); width: 44px; height: 44px; border-radius: 12px; border: 3px solid #000; background: rgba(20,20,30,0.6); display: none; cursor: pointer; padding: 0; }
+#btn-pin.show { display: flex; align-items: center; justify-content: center; }
+#btn-pin canvas { width: 34px; height: 34px; }
+h1.logo { position: relative; }
+.splash { position: absolute; right: -1.1em; top: -0.35em; font-size: clamp(11px, 3.6vh, 17px); color: #ffff55; white-space: nowrap; transform: rotate(-16deg); text-shadow: 2px 2px 0 #3f3f00; letter-spacing: 0; animation: splash 0.5s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes splash { from { transform: rotate(-16deg) scale(0.92); } to { transform: rotate(-16deg) scale(1.06); } }
+.btn.diary { background: #8a7a2a; }
+.note-card { background: #f4ecd0; color: #3a2a10; border: 3px solid #5a4a2a; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.4; box-shadow: 0 3px 0 #000; }
+.note-card.missing { background: #2a2a34; color: #8a8a9a; border-color: #000; font-family: var(--font); font-size: 13px; }
+.note-card b { color: #8a1a1a; }
+.refs { grid-column: 1 / -1; font-size: 12px; color: var(--muted); line-height: 1.5; background: rgba(0,0,0,0.35); border-radius: 10px; padding: 8px 12px; }
+.refs b { color: #fff; }
 #touch { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none; }
 .tb[data-act=fire] { right: calc(var(--tb) * 1.36); bottom: calc(var(--tb) * 1.05); border-color: #ff9a1a; background: rgba(120,50,0,0.5); }
 .tb[data-act=super] { right: calc(var(--tb) * 0.12); bottom: calc(var(--tb) * 1.4); width: calc(var(--tb) * 0.95); height: calc(var(--tb) * 0.95); border-color: #666; color: #999; background: rgba(40,40,40,0.5); font-size: calc(var(--tb) * 0.17); }
@@ -221,6 +233,7 @@ input[type=range] { width: 120px; accent-color: var(--green); }
 <canvas id="game3d"></canvas>
 <canvas id="game"></canvas>
 <button id="btn-pause" aria-label="Pausa">II</button>
+<button id="btn-pin" aria-label="Pin"><canvas width="40" height="40"></canvas></button>
 
 <div id="touch">
   <div class="pad pad-l">
@@ -241,7 +254,7 @@ input[type=range] { width: 120px; accent-color: var(--green); }
     <div class="title-wrap">
       <div class="brand">
         <canvas id="logo-avatar" class="px" width="128" height="128"></canvas>
-        <h1 class="logo">KikinJuega</h1>
+        <h1 class="logo">KikinJuega<span class="splash" id="splash"></span></h1>
         <div class="logo-sub">LA AVENTURA</div>
         <div class="tagline">¡Escapa de Verity!</div>
         <div class="wallet"><img class="subicon px" data-icon="sub" alt=""><b id="title-subs">0</b><img class="subicon px" data-icon="gem" alt=""><b id="title-gems">0</b><img class="subicon px" data-icon="trophy" alt=""><b id="title-trophies">0</b></div>
@@ -251,11 +264,11 @@ input[type=range] { width: 120px; accent-color: var(--green); }
         <button class="btn" data-ui="levels">NIVELES</button>
         <button class="btn" data-ui="endless">MODO INFINITO</button>
         <div class="row"><button class="btn" data-ui="shop">TIENDA</button><button class="btn drops" data-ui="drops">CAJAS <span class="badge-n" id="drops-n">0</span></button></div>
-        <div class="row"><button class="btn" data-ui="trophy">TROFEOS</button><button class="btn" data-ui="ach">LOGROS</button></div>
+        <div class="row"><button class="btn" data-ui="trophy">TROFEOS</button><button class="btn" data-ui="ach">LOGROS</button><button class="btn diary" data-ui="diary">DIARIO</button></div>
         <div class="row"><button class="btn" data-ui="settings">AJUSTES</button><button class="btn yt" data-ui="channel">CANAL ▶</button></div>
       </nav>
     </div>
-    <div class="foot">Juego fan del canal de YouTube <b>@KikinJuega_YT</b> · v2.0</div>
+    <div class="foot">Juego fan del canal de YouTube <b>@KikinJuega_YT</b> · v2.1</div>
   </section>
 
   <section id="scr-levels" class="screen solid">
@@ -281,6 +294,11 @@ input[type=range] { width: 120px; accent-color: var(--green); }
   <section id="scr-drops" class="screen solid">
     <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>KIKIN DROPS</h2><span class="pill" id="drops-left"></span></header>
     <div class="drop-stage" id="drop-stage"></div>
+  </section>
+
+  <section id="scr-diary" class="screen solid">
+    <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>DIARIO DE VERITY</h2><span class="pill" id="diary-count"></span></header>
+    <div class="scroll" id="diary-list"></div>
   </section>
 
   <section id="scr-trophy" class="screen solid">
@@ -393,12 +411,13 @@ const Save = {
       skins: ['clasico'],
       skin: 'clasico',
       ach: {},
-      stats: { stomps: 0, kills: 0, laserKills: 0, shotKills: 0, deaths: 0, jumps: 0, dashes: 0, playFrames: 0, bossWins: 0, supers: 0, gemsTotal: 0, dropsOpened: 0, bushKills: 0, legendaries: 0 },
+      stats: { stomps: 0, kills: 0, laserKills: 0, shotKills: 0, deaths: 0, jumps: 0, dashes: 0, playFrames: 0, bossWins: 0, supers: 0, gemsTotal: 0, dropsOpened: 0, bushKills: 0, legendaries: 0, chests: 0, tnt: 0, starPlayer: 0, pins: 0 },
       settings: { music: true, sfx: true, vibrate: true, shake: true, controls: 'auto', ctrlScale: 1, ctrlAlpha: 0.6, graphics: '3d' },
       gems: 0,               // gemas (moneda especial)
       trophies: 0,
       trophyClaimed: [],
       drops: [],             // Kikin Drops sin abrir (rareza inicial)
+      notes: [],             // notas del diario de Verity encontradas
       daily: { last: '', streak: 0 },
       endlessBest: 0,
     };
@@ -444,7 +463,7 @@ const Save = {
 
 // ---------- Controles (teclado, táctil y mando) ----------
 const Input = {
-  actions: ['left', 'right', 'up', 'down', 'jump', 'dash', 'fire', 'super', 'pause'],
+  actions: ['left', 'right', 'up', 'down', 'jump', 'dash', 'fire', 'super', 'emote', 'pause'],
   keyMap: {
     ArrowLeft: ['left'], KeyA: ['left'],
     ArrowRight: ['right'], KeyD: ['right'],
@@ -454,6 +473,7 @@ const Input = {
     ShiftLeft: ['dash'], ShiftRight: ['dash'], KeyX: ['dash'], KeyL: ['dash'],
     KeyJ: ['fire'], KeyC: ['fire'], KeyF: ['fire'],
     KeyQ: ['super'], KeyE: ['super'], KeyV: ['super'],
+    KeyG: ['emote'], KeyT: ['emote'],
     Escape: ['pause'], KeyP: ['pause'],
   },
   codes: new Set(),
@@ -497,6 +517,7 @@ const Input = {
       if (b(2) || b(6)) p.fire = true;
       if (b(3) || b(4)) p.super = true;
       if (b(9)) p.pause = true;
+      if (b(8)) p.emote = true;
       if (Object.keys(p).length) this.usingPad = true;
     }
   },
@@ -649,6 +670,9 @@ const Sound = (() => {
     crack() { noise(0.25, 0.4, 'highpass', 1800); tone('triangle', 1400, 300, 0.2, 0.2); },
     snow() { noise(0.1, 0.25, 'lowpass', 1200); },
     gas() { tone('sine', 90, 70, 0.3, 0.3); },
+    chest() { tone('square', 200, 160, 0.08, 0.2); [659, 784, 988, 1319].forEach((f, i) => tone('triangle', f, f, 0.1, 0.25, 0.08 + i * 0.05)); },
+    page() { noise(0.15, 0.2, 'highpass', 3000); tone('sine', 880, 1100, 0.2, 0.15, 0.05); },
+    pin() { tone('square', 988, 1319, 0.08, 0.2); tone('square', 1568, 1568, 0.08, 0.15, 0.08); },
     trophy() { [659, 880, 1109, 1319].forEach((f, i) => tone('triangle', f, f, 0.14, 0.3, i * 0.07)); },
     thunder() { noise(1.6, 0.45, 'lowpass', 500, 0, null, 60); noise(0.3, 0.25, 'highpass', 2000); },
   };
@@ -873,6 +897,7 @@ const SKINS = [
   { id: 'dorado', name: 'Kikin Dorado', price: 600, attack: 'blaster', desc: 'Brilla como un trofeo de YouTube.' },
   { id: 'diamante', name: 'Kikin Diamante', price: 800, attack: 'escopeta', desc: 'Hecho de diamante puro.' },
   { id: 'arcoiris', name: 'Kikin Arcoíris', price: 1200, attack: 'dagas', desc: 'Todos los colores a la vez.' },
+  { id: 'minero', name: 'Kikin Minero', price: 300, attack: 'puno', desc: 'Homenaje al minero más famoso de los juegos de bloques. ¡Pica fuerte con su pico!' },
   { id: 'luchador', name: 'Kikin Luchador', price: 30, currency: 'gems', brawl: true, attack: 'puno', desc: 'Máscara de lucha libre y puños de acero.' },
   { id: 'vaquero', name: 'Kikin Vaquero', price: 40, currency: 'gems', brawl: true, attack: 'blaster', desc: 'El pistolero más rápido de la Arena.' },
   { id: 'cactus', name: 'Kikin Cactus', price: 50, currency: 'gems', brawl: true, attack: 'escopeta', desc: 'Dispara espinas en abanico. ¡No lo abraces!' },
@@ -976,6 +1001,7 @@ function drawKikin(g, s, o) {
   if (f === 'robot') { P('#ff3030', 5, 3, 7, 2); P('#ffffff', 6, 3, 1, 1); P('#6a727e', 7, -1, 1, 1); P('#ff3030', 7, 0, 1, 1); }
   if (f === 'momia') { P('#a49a7c', 4, 2, 8, 1); P('#a49a7c', 4, 5, 8, 1); P('#aaa082', 4, 10, 8, 1); P('#aaa082', 4, 13, 8, 1); }
   if (f === 'yeti') { P('#a8d8f0', 5, 3, 6, 4); P('#1c2a4a', 6, 4); P('#1c2a4a', 9, 4); P('#ffffff', 7, 6, 2, 1); }
+  if (f === 'minero') { P('#3a2614', 4, 0, 8, 2); P('#3a2614', 4, 2, 2, 2); P('#6a4a2a', 13, 8, 1, 8); P('#8ec8f0', 11, 7, 4, 1); P('#8ec8f0', 11, 8, 1, 1); P('#8ec8f0', 14, 8, 1, 1); }
   if (f === 'shine') { P('rgba(255,255,255,0.8)', 10, 1, 1, 2); P('rgba(255,255,255,0.6)', 10, 9, 1, 3); }
   // brazo de delante
   if (!o.noArms) { P(s.shirt, 12, 8 + ra, 2, 6); P(s.skin, 12, 14 + ra, 2, 2); }
@@ -1473,6 +1499,17 @@ function tileAtlas(world) {
     px(g, '#7a4a22', 1, 7, 14, 2); px(g, '#7a4a22', 7, 1, 2, 14);
     px(g, '#3fdc5a', 5, 5, 6, 6); px(g, '#9affa8', 6, 6, 2, 2); px(g, '#1f8a34', 5, 10, 6, 1);
   });
+  tile('tnt', (g) => {
+    px(g, '#d8281e', 0, 0, 16, 16);
+    for (let x = 0; x < 16; x += 4) px(g, '#b01e16', x, 0, 2, 16);
+    px(g, '#f4f0e8', 0, 5, 16, 6); px(g, '#c8c0b0', 0, 10, 16, 1);
+    drawMap(g, ['###.#..#.###', '.#..##.#..#.', '.#..#.##..#.', '.#..#..#..#.'], { '#': '#1a1a1a' }, 2, 6);
+    px(g, '#7a1410', 0, 15, 16, 1);
+  });
+  tile('tnttop', (g) => {
+    px(g, '#d8281e', 0, 0, 16, 16); px(g, '#f4f0e8', 2, 2, 12, 12); px(g, '#c8c0b0', 2, 13, 12, 1);
+    px(g, '#3a3a3a', 6, 6, 4, 4); px(g, '#ffb020', 7, 7, 2, 2);
+  });
   tile('glass', (g) => {
     px(g, '#d8f0ff', 0, 0, 16, 16); px(g, 'rgba(120,180,220,0.5)', 1, 1, 14, 14);
     px(g, '#ffffff', 3, 3, 1, 4); px(g, '#ffffff', 4, 2, 2, 1);
@@ -1814,6 +1851,66 @@ const EXTRA_SPR = {
   }),
 };
 
+// ---------- Referencias: Minecraft, Brawl Stars y el mod Verity ----------
+SKIN_PAL.minero = { skin: '#c8936a', skin2: '#b07e58', hair: '#3a2614', hair2: '#2a1a0c', shirt: '#2aa8b8', shirt2: '#1f8a98', pants: '#3a4aa8', pants2: '#2c3a8a', shoes: '#5a5a5a', eye: '#3a2a6a', eyeW: '#ffffff', mouth: '#8a5a44', feature: 'minero' };
+T.TNT = 19;
+SOLID[T.TNT] = 1;
+
+function chestSprite(open) {
+  return sprite('chest' + (open ? 1 : 0), 16, 14, (g) => {
+    px(g, '#3a2410', 0, 4, 16, 10); px(g, '#a8743a', 1, 5, 14, 8); px(g, '#8a5a2a', 1, 9, 14, 1);
+    if (open) { px(g, '#3a2410', 0, 0, 16, 3); px(g, '#c8904a', 1, 1, 14, 1); px(g, '#ffd23f', 3, 5, 10, 2); }
+    else { px(g, '#3a2410', 0, 3, 16, 3); px(g, '#c8904a', 1, 4, 14, 1); }
+    px(g, '#d8d8e0', 7, 6, 2, 3); px(g, '#555', 7, 8, 2, 1);
+  });
+}
+
+function noteSprite() {
+  return sprite('note', 10, 12, (g) => {
+    px(g, '#5a4a2a', 0, 0, 10, 12); px(g, '#f4ecd0', 1, 1, 8, 10);
+    for (let y = 3; y < 10; y += 2) px(g, '#8a7a5a', 2, y, 6, 1);
+    px(g, '#d8c860', 6, 8, 2, 2); px(g, '#1a1a1a', 6, 8, 1, 1);
+  });
+}
+
+// Pines (como los emotes de Brawl Stars) para mostrar encima de Kikin.
+const PINS = ['feliz', 'risa', 'enojado', 'triste', 'gg', 'verity'];
+function drawPin(g, id, x, y, r) {
+  g.save();
+  g.translate(x, y);
+  g.fillStyle = '#ffffff'; g.strokeStyle = '#000000'; g.lineWidth = r * 0.12;
+  g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(-r * 0.25, r * 0.92); g.lineTo(0, r * 1.35); g.lineTo(r * 0.25, r * 0.92); g.fill(); g.stroke();
+  const face = { feliz: '#ffd23f', risa: '#ffd23f', enojado: '#ff4a3a', triste: '#6ab0ff', verity: '#d8c860' }[id];
+  if (id === 'gg') {
+    g.fillStyle = '#3ddc5a'; g.font = 'bold ' + Math.round(r * 0.95) + 'px "Trebuchet MS", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = r * 0.14; g.strokeText('GG', 0, r * 0.06); g.fillText('GG', 0, r * 0.06);
+    g.restore();
+    return;
+  }
+  g.fillStyle = face; g.beginPath(); g.arc(0, 0, r * 0.78, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = '#1a1a1a';
+  const eye = (ex, ey, w, h) => g.fillRect(ex - w / 2, ey - h / 2, w, h);
+  if (id === 'verity') {
+    eye(-r * 0.28, -r * 0.18, r * 0.24, r * 0.26); eye(r * 0.28, -r * 0.22, r * 0.24, r * 0.32);
+    g.fillRect(-r * 0.5, r * 0.12, r, r * 0.3); g.fillStyle = '#ffffff'; g.fillRect(-r * 0.42, r * 0.16, r * 0.84, r * 0.2);
+  } else if (id === 'risa') {
+    g.lineWidth = r * 0.1; g.beginPath(); g.moveTo(-r * 0.42, -r * 0.2); g.lineTo(-r * 0.2, -r * 0.1); g.lineTo(-r * 0.42, 0); g.stroke();
+    g.beginPath(); g.moveTo(r * 0.42, -r * 0.2); g.lineTo(r * 0.2, -r * 0.1); g.lineTo(r * 0.42, 0); g.stroke();
+    g.beginPath(); g.arc(0, r * 0.12, r * 0.4, 0, Math.PI); g.fill();
+    g.fillStyle = '#6ab0ff'; eye(-r * 0.55, r * 0.05, r * 0.14, r * 0.3); eye(r * 0.55, r * 0.05, r * 0.14, r * 0.3);
+  } else {
+    eye(-r * 0.28, -r * 0.16, r * 0.16, r * 0.22); eye(r * 0.28, -r * 0.16, r * 0.16, r * 0.22);
+    g.lineWidth = r * 0.1; g.beginPath();
+    if (id === 'feliz') g.arc(0, r * 0.05, r * 0.38, 0.15 * Math.PI, 0.85 * Math.PI);
+    else g.arc(0, r * 0.55, r * 0.32, 1.15 * Math.PI, 1.85 * Math.PI);
+    g.stroke();
+    if (id === 'enojado') { g.beginPath(); g.moveTo(-r * 0.45, -r * 0.42); g.lineTo(-r * 0.12, -r * 0.3); g.moveTo(r * 0.45, -r * 0.42); g.lineTo(r * 0.12, -r * 0.3); g.stroke(); }
+    if (id === 'triste') { g.fillStyle = '#ffffff'; eye(-r * 0.3, r * 0.12, r * 0.1, r * 0.2); }
+  }
+  g.restore();
+}
+
 // ---- 03-levels.js ----
 // Niveles: mapas hechos con texto (cada letra es un bloque, objeto o enemigo).
 //
@@ -1826,25 +1923,25 @@ const EXTRA_SPR = {
 //  F  bloque que cae  i  antorcha        w  telaraña            W  jefe final
 //  I  hielo (resbala)  Q  arena movediza   U  cactus (pincha)     Y  arbusto (te esconde)
 //  J  plataforma de salto                  X  caja de cubos de poder                  e  gema
-//  Z  carámbano (cae)
+//  Z  carámbano (cae)      R  TNT (explota al golpearla)
 //  z zombi  x explotón  b murciélago  s araña  k esqueleto  g gelatina  V Verity  h fantasma
 //  m momia  c escorpión  u buitre  n muñeco de nieve  p pingüino  y yeti  r robot  t torreta  d dron
 
-const CH_TILE = { '#': T.GROUND, '=': T.ALT, B: T.BREAK, '-': T.PLAT, '^': T.SPIKE, v: T.SPIKE_D, L: T.LAVA, S: T.SLIME, '?': T.BONUS, '!': T.POWER, '|': T.DOOR, G: T.GLASS, I: T.ICE, Q: T.QSAND, U: T.CACTUS, Y: T.BUSH, J: T.PAD };
+const CH_TILE = { '#': T.GROUND, '=': T.ALT, B: T.BREAK, '-': T.PLAT, '^': T.SPIKE, v: T.SPIKE_D, L: T.LAVA, S: T.SLIME, '?': T.BONUS, '!': T.POWER, '|': T.DOOR, G: T.GLASS, I: T.ICE, Q: T.QSAND, U: T.CACTUS, Y: T.BUSH, J: T.PAD, R: T.TNT };
 const CH_DECOR = { i: 'torch', w: 'web' };
 
 const LEVELS = [
   {
-    id: '1-1', name: 'Mi Primer Video', world: 1, music: 'w1', abil: [], powers: ['laser'], speedGoal: 50 * 60,
+    id: '1-1', notes: [], chests: [50], tnt: [], name: 'Mi Primer Video', world: 1, music: 'w1', abil: [], powers: ['laser'], speedGoal: 50 * 60,
     signs: [
       '¡Hola! Soy Kikin. Muévete con ◀ ▶ (teclado: A/D o las flechas).',
       'Pulsa SALTAR (Espacio / W). ¡Mantenlo pulsado para saltar más alto!',
-      'Recoge SUBS para gastarlos en la TIENDA. ¡Cada nivel esconde 3 diamantes!',
+      'Recoge SUBS para gastarlos en la TIENDA. ¡Cada nivel esconde 3 diamantes, como en Minecraft!',
       '¡Zombis! Salta encima de ellos o dispárales con ATACAR (J). ¡Tienes 3 disparos que se recargan!',
       'Golpea los bloques ? con la cabeza. El bloque ! da un poder especial.',
       'Las banderas son puntos de control. Si caes, vuelves aquí.',
       'Cuidado con los pinchos y los huecos.',
-      '¡Entra al portal morado para terminar el nivel!',
+      '¡Entra al portal morado para terminar el nivel! (No, no lleva al Nether...)',
     ],
     chunks: [
       [
@@ -1909,12 +2006,12 @@ const LEVELS = [
     ],
   },
   {
-    id: '1-2', name: '¡Suscríbete!', world: 1, music: 'w1', abil: [], orb: 'double', powers: ['magnet'],
+    id: '1-2', note: [0, 100], chests: [], tnt: [108], name: '¡Suscríbete!', world: 1, music: 'w1', abil: [], orb: 'double', powers: ['magnet'],
     signs: [
       '¡Un orbe de poder! Tócalo para desbloquear el DOBLE SALTO.',
       'Salta y pulsa SALTAR otra vez en el aire para subir este muro.',
       'Los bloques de slime verde te hacen rebotar muy alto.',
-      '¡Explotones! Si se acercan... ¡BOOM! Aplástalos rápido.',
+      '¡Explotones! Hacen «sssss» y luego... ¡BOOM! Aplástalos rápido. Y cuidado con la TNT.',
       'Estos bloques se caen cuando los pisas. ¡No te quedes quieto!',
       '¡Ya casi! El portal está cerca.',
     ],
@@ -1991,7 +2088,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '1-3', name: 'Dale Like', world: 1, music: 'w1', abil: ['double'], orb: 'dash', powers: ['turbo'], mods: ['lluvia'],
+    id: '1-3', note: [1, 125], chests: [105], tnt: [], name: 'Dale Like', world: 1, music: 'w1', abil: ['double'], orb: 'dash', powers: ['turbo'], mods: ['lluvia'],
     signs: [
       '¡Otro orbe! Desbloquea el DASH: pulsa DASH (Shift / X) para lanzarte.',
       'El dash rompe bloques agrietados, derrota enemigos y te hace invencible un instante.',
@@ -2067,9 +2164,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '2-1', name: 'Eco en la Cueva', world: 2, music: 'w2', abil: ['double', 'dash'], orb: 'wall', fillTop: '=', powers: ['shield'],
+    id: '2-1', note: [2, 100], chests: [], tnt: [150], name: 'Eco en la Cueva', world: 2, music: 'w2', abil: ['double', 'dash'], orb: 'wall', fillTop: '=', powers: ['shield'],
     signs: [
-      'Está oscuro... Las antorchas iluminan el camino.',
+      'Está oscuro... ¡Como bajar a minar sin antorchas en Minecraft! Sigue la luz.',
       '¡SALTO EN PARED! En el aire, pégate a una pared y pulsa SALTAR para rebotar.',
       'Métete en el hueco y sube rebotando de pared en pared.',
       '¡Lava! Ni se te ocurra tocarla.',
@@ -2177,7 +2274,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '2-2', name: 'Minas Abandonadas', world: 2, music: 'w2', abil: ['double', 'dash', 'wall'], orb: 'pound', fillTop: '=', powers: ['magnet'],
+    id: '2-2', note: [3, 95], chests: [140], tnt: [], name: 'Minas Abandonadas', world: 2, music: 'w2', abil: ['double', 'dash', 'wall'], orb: 'pound', fillTop: '=', powers: ['magnet'],
     signs: [
       'Unas minas abandonadas... ¿qué habrá por aquí?',
       '¡GOLPE AL SUELO! En el aire pulsa ▼ (S / ↓) para caer en picado.',
@@ -2287,7 +2384,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '2-3', name: 'Ríos de Lava', world: 2, music: 'w2', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: [],
+    id: '2-3', chests: [100], tnt: [], name: 'Ríos de Lava', world: 2, music: 'w2', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: [],
     signs: [
       '¡Esto se calienta! Usa todo lo que has aprendido.',
       'Las plataformas que caen no esperan a nadie. ¡Rápido!',
@@ -2396,9 +2493,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '3-1', name: 'Alguien Me Mira', world: 3, music: 'w3', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: ['laser'],
+    id: '3-1', note: [4, 15], chests: [], tnt: [55], name: 'Alguien Me Mira', world: 3, music: 'w3', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: ['laser'],
     signs: [
-      'Esta mansión da escalofríos... Siento que alguien me mira.',
+      'Esta mansión da escalofríos... Igual que en mi video del MOD VERITY. Siento que alguien me mira.',
       '¡ES VERITY! No dejes que te toque. ¡CORRE!',
       'Con el DASH atraviesas a Verity sin recibir daño.',
       'El bloque ! te da OJOS LÁSER: pulsa LÁSER (J / C) para aturdirla.',
@@ -2506,7 +2603,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '3-2', name: 'Pasillos Infinitos', world: 3, music: 'w3', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: ['laser'],
+    id: '3-2', note: [5, 100], chests: [160], tnt: [], name: 'Pasillos Infinitos', world: 3, music: 'w3', abil: ['double', 'dash', 'wall', 'pound'], fillTop: '=', powers: ['laser'],
     signs: [
       'Pasillos infinitos... necesito la llave de la salida.',
       'La llave está ahí arriba. ¡Cuidado con lo que te sigue!',
@@ -2654,7 +2751,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '4-1', name: 'Arenas Calientes', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], powers: ['turbo'],
+    id: '4-1', note: [6, 95], chests: [], tnt: [40, 41], name: 'Arenas Calientes', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], powers: ['turbo'],
     signs: [
       '¡Bienvenido al Desierto Ardiente! No toques los cactus: pinchan.',
       'Arenas movedizas: te hunden y te frenan. ¡Salta varias veces para salir!',
@@ -2732,7 +2829,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '4-2', name: 'Tormenta de Arena', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], mods: ['tormenta'], powers: ['shield'],
+    id: '4-2', chests: [140], tnt: [], name: 'Tormenta de Arena', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], mods: ['tormenta'], powers: ['shield'],
     signs: [
       '¡Se acerca una tormenta de arena! Las ráfagas de viento te empujan.',
       'Estos bloques de arena se caen al pisarlos. ¡No te pares!',
@@ -2808,9 +2905,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '4-3', name: '¡Escapa de la Tormenta!', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gas'], gasName: 'TORMENTA', powers: ['turbo'],
+    id: '4-3', chests: [75], tnt: [], name: '¡Escapa de la Tormenta!', world: 4, music: 'w4', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gas'], gasName: 'TORMENTA', powers: ['turbo'],
     signs: [
-      '¡Una tormenta gigante viene por detrás! ¡CORRE y no te quedes dentro!',
+      '¡Una tormenta gigante viene por detrás! Es peor que el gas de Brawl Stars. ¡CORRE!',
       'El dash te hace avanzar más rápido. ¡Úsalo!',
       'Punto de control. ¡La tormenta no se detiene!',
       'Las plataformas de salto te lanzan por los aires.',
@@ -2876,9 +2973,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '5-1', name: 'Copos de Nieve', world: 5, music: 'w5', abil: ['double', 'dash', 'wall', 'pound'], mods: ['nieve'], powers: ['magnet'],
+    id: '5-1', chests: [100], tnt: [], name: 'Copos de Nieve', world: 5, music: 'w5', abil: ['double', 'dash', 'wall', 'pound'], mods: ['nieve'], powers: ['magnet'],
     signs: [
-      '¡Brrr! Bienvenido a los Picos Helados.',
+      '¡Brrr! Bienvenido a los Picos Helados. Parece un bioma de nieve de Minecraft.',
       'El hielo resbala mucho y acaba en un precipicio. ¡Frena a tiempo!',
       '¡Carámbanos! Caen cuando pasas por debajo. Y el muñeco de nieve lanza bolas.',
       'Un pequeño yeti... aguanta muchos golpes. ¡Dale con todo!',
@@ -2948,7 +3045,7 @@ const LEVELS = [
     ],
   },
   {
-    id: '5-2', name: 'Noche Polar', world: 5, music: 'w5', abil: ['double', 'dash', 'wall', 'pound'], mods: ['nieve', 'noche'], powers: ['laser'],
+    id: '5-2', note: [7, 100], chests: [], tnt: [], name: 'Noche Polar', world: 5, music: 'w5', abil: ['double', 'dash', 'wall', 'pound'], mods: ['nieve', 'noche'], powers: ['laser'],
     signs: [
       'La noche polar... Las antorchas te guían.',
       'Sube por la grieta saltando de pared en pared.',
@@ -3061,9 +3158,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '6-1', name: 'Atrapagemas', world: 6, music: 'w6', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gemas'], gemGoal: 10, powers: ['turbo'],
+    id: '6-1', chests: [105], tnt: [], name: 'Atrapagemas', world: 6, music: 'w6', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gemas'], gemGoal: 10, powers: ['turbo'],
     signs: [
-      '¡ARENA BRAWL! Recoge 10 GEMAS para abrir el portal. Los arbustos te esconden.',
+      '¡ARENA BRAWL! Modo Atrapagemas, como en Brawl Stars: recoge 10 GEMAS para abrir el portal. Los arbustos te esconden.',
       'Las torretas disparan sin parar. ¡Destrúyelas con ATACAR!',
       'Las plataformas de salto te lanzan por los aires.',
       'Rompe las cajas para conseguir CUBOS DE PODER: más vida y más daño.',
@@ -3135,9 +3232,9 @@ const LEVELS = [
     ],
   },
   {
-    id: '6-2', name: 'Supervivencia', world: 6, music: 'w6', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gas'], gasName: 'GAS VENENOSO', powers: ['shield', 'laser'],
+    id: '6-2', note: [8, 70], chests: [], tnt: [150], name: 'Supervivencia', world: 6, music: 'w6', abil: ['double', 'dash', 'wall', 'pound'], mods: ['gas'], gasName: 'GAS VENENOSO', powers: ['shield', 'laser'],
     signs: [
-      '¡SUPERVIVENCIA! El gas venenoso avanza. ¡No te quedes atrás!',
+      '¡SUPERVIVENCIA! Como en Brawl Stars, el gas venenoso avanza. ¡No te quedes atrás!',
       'Abre cajas para conseguir cubos de poder.',
       'Punto de control. El gas sigue avanzando...',
       '¡Último esfuerzo! El portal está al final.',
@@ -3205,7 +3302,7 @@ const LEVELS = [
     id: '6-3', name: '¡MEGA ROBOT!', world: 6, music: 'w6', abil: ['double', 'dash', 'wall', 'pound'], final: true, powers: ['laser', 'turbo'],
     boss: { type: 'robot', gate: [[30, 14], [31, 14]], x0: 32, x1: 62 },
     signs: [
-      'El MEGA ROBOT es el jefe final de la Arena. ¡Llena tu SÚPER y úsalo!',
+      'El MEGA ROBOT es el jefe final de la Arena, como en las peleas de jefe de Brawl Stars. ¡Llena tu SÚPER!',
     ],
     chunks: [
       [
@@ -3297,8 +3394,36 @@ function buildLevel(def) {
       L.spawns.push(s);
     }
   }
+  // Notas del diario, cofres y TNT: se colocan sobre el suelo de la columna indicada.
+  const used = new Set(L.spawns.map((s) => s.x + ',' + s.y));
+  const floorAt = (col) => {
+    for (let x = col; x < Math.min(W, col + 12); x++) {
+      for (let y = H - 2; y > 0; y--) {
+        if (L.get(x, y) === T.AIR && SOLID[L.get(x, y + 1)] && !used.has(x + ',' + y)) { used.add(x + ',' + y); return [x, y]; }
+      }
+    }
+    return null;
+  };
+  if (def.note) { const f = floorAt(def.note[1]); if (f) L.spawns.push({ ch: 'note', x: f[0], y: f[1] - 1, note: def.note[0] }); }
+  for (const c of def.chests || []) { const f = floorAt(c); if (f) L.spawns.push({ ch: 'q', x: f[0], y: f[1] }); }
+  for (const c of def.tnt || []) { const f = floorAt(c); if (f) L.set(f[0], f[1], T.TNT); }
+  L.spawns.sort((a, b) => a.x - b.x || a.y - b.y);
   return L;
 }
+
+// El diario de Verity: notas escondidas por los niveles.
+const NOTES = [
+  { lv: '1-2', text: 'Nota 1: Hoy grabé mi primer video. Instalé en Minecraft un mod llamado VERITY. Dicen que nadie lo termina...' },
+  { lv: '1-3', text: 'Nota 2: Juraría que vi una cara amarilla detrás de un árbol. Seguro que fue el lag.' },
+  { lv: '2-1', text: 'Nota 3: Bajé a minar. Las cuevas están llenas de ecos... y algunos ecos se ríen.' },
+  { lv: '2-2', text: 'Nota 4: Un minero dejó escrito en la pared: «NO MIRES A LOS LADOS». Ahora entiendo por qué.' },
+  { lv: '3-1', text: 'Nota 5: Esta mansión no estaba en el mapa. Las paredes tienen cuadros que sonríen.' },
+  { lv: '3-2', text: 'Nota 6: Verity no camina: aparece. Si la miras, se esconde detrás de las esquinas.' },
+  { lv: '4-1', text: 'Nota 7: Salí de la mansión, pero en la arena del desierto hay huellas... con forma de sonrisa.' },
+  { lv: '5-2', text: 'Nota 8: El frío no la detiene. Esta noche la vi reflejada en el hielo.' },
+  { lv: '6-2', text: 'Nota 9: Llegué a la Arena Brawl. Si gano el torneo, quizá el mod se desinstale solo.' },
+];
+const FINAL_NOTE = 'Nota final: El canal ya pasó de los 1K... pero en el último fotograma del video se ve una sonrisa amarilla. Continuará...';
 
 // ---------- Modo infinito: el mundo se genera mientras corres ----------
 const Endless = {
@@ -3481,7 +3606,9 @@ const Endless = {
   breakwall(L) {
     const x0 = this.gx;
     this.flat(L, 8, true);
-    for (let y = this.gy - 3; y < this.gy; y++) L.set(x0 + 4, y, T.BREAK);
+    const tnt = this.r() < 0.4;
+    for (let y = this.gy - 3; y < this.gy; y++) L.set(x0 + 4, y, tnt && y === this.gy - 1 ? T.TNT : T.BREAK);
+    if (this.r() < 0.35) L.spawns.push({ ch: 'q', x: x0 + 1, y: this.gy - 1 });
     L.spawns.push({ ch: 'O', x: x0 + 6, y: this.gy - 1 });
   },
 };
@@ -3772,6 +3899,7 @@ class Player {
     this.power = null; this.pounding = false; this.dashT = 0;
     Sound.play('die'); G.shake(8); vibrate(200);
     Save.data.stats.deaths++; G.run.deaths++;
+    G.banner('¡HAS MUERTO!', G.mode === 'endless' ? '' : 'Reapareciendo en el punto de control...', 75, '#ff4a4a');
   }
 
   pose() {
@@ -4245,6 +4373,52 @@ class Caja extends Enemy {
   }
 }
 
+// Cofre (como los de Minecraft): se abre al tocarlo o golpearlo.
+class Cofre extends Enemy {
+  constructor(x, y) { super(x, y, 14, 12); this.kind = 'cofre'; this.color = '#a8743a'; this.noStats = true; this.harmless = true; this.opened = false; this.openT = 0; }
+  get ignoreHits() { return this.opened; }
+  update() { this.t++; if (this.opened && this.openT < 20) this.openT++; this.physics(); }
+  open() {
+    if (this.opened) return;
+    this.opened = true; this.hp = 1;
+    const G = Game;
+    Sound.play('chest');
+    G.burst(this.cx, this.y, 14, '#ffd23f', 2);
+    for (let i = 0; i < 5; i++) G.items.push(new Item('sub', this.cx, this.y - 4, { phys: true, vx: rand(-1.6, 1.6), vy: rand(-5, -3) }));
+    if (Math.random() < 0.4) G.items.push(new Item('gem', this.cx, this.y - 6, { phys: true, vy: -5 }));
+    Save.data.stats.chests++;
+    G.floatText(this.cx, this.y - 10, '¡COFRE!', '#ffd23f');
+  }
+  kill() { this.open(); }
+  draw(ctx, cam) { ctx.drawImage(chestSprite(this.opened), Math.round(this.x - 1 - cam.x), Math.round(this.y - 2 - cam.y)); }
+}
+
+// TNT encendida: parpadea y explota (también te hace daño a ti).
+class TntPrimed extends Enemy {
+  constructor(tx, ty, fuse) {
+    super(tx * TILE + 8, (ty + 1) * TILE, 16, 16);
+    this.kind = 'tnt'; this.color = '#d8281e'; this.noStats = true; this.harmless = true; this.ignoreHits = true; this.fuse = fuse || 60; this.stompable = false;
+  }
+  update() {
+    this.t++;
+    if (this.fuse % 10 === 0) Sound.play('fuse');
+    if (--this.fuse <= 0) {
+      this.alive = false; this.gone = true;
+      Save.data.stats.tnt++;
+      Game.explosion(this.cx, this.cy, 46, 'tnt', 4);
+      return;
+    }
+    this.physics();
+  }
+  draw(ctx, cam) {
+    const A = tileAtlas(1);
+    const s = 1 + (this.fuse < 20 ? (20 - this.fuse) / 60 : 0);
+    const x = Math.round(this.cx - 8 * s - cam.x), y = Math.round(this.y + this.h - 16 * s - cam.y);
+    ctx.drawImage(A.tnt, x, y, 16 * s, 16 * s);
+    if (Math.floor(this.fuse / 6) % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(x, y, 16 * s, 16 * s); }
+  }
+}
+
 class Verity extends Enemy {
   constructor(x, y) {
     super(x, y, 12, 24);
@@ -4350,7 +4524,7 @@ class Proj {
     const tx = Math.floor((this.x + this.w / 2) / TILE), ty = Math.floor((this.y + this.h / 2) / TILE);
     const t = L.get(tx, ty);
     if (SOLID[t] && !this.follow) {
-      if (this.owner === 'player' && t === T.BREAK) G.breakTile(tx, ty);
+      if (this.owner === 'player' && (t === T.BREAK || t === T.TNT)) G.breakTile(tx, ty);
       if (this.kind === 'bomb' || this.kind === 'dbomb' || this.kind === 'rocket') { this.explode(); return; }
       this.dead = true;
       G.burst(this.x + this.w / 2, this.y + this.h / 2, 4, this.owner === 'player' ? '#ffe680' : '#cccccc', 1.2);
@@ -4401,7 +4575,7 @@ class Proj {
 }
 
 // ---------- Objetos ----------
-const ITEM_SIZE = { sub: [12, 10], bigsub: [14, 11], diamond: [11, 10], heart: [10, 9], power: [12, 12], key: [11, 6], orb: [16, 16], pop: [12, 10], gem: [10, 10], cube: [10, 10] };
+const ITEM_SIZE = { sub: [12, 10], bigsub: [14, 11], diamond: [11, 10], heart: [10, 9], power: [12, 12], key: [11, 6], orb: [16, 16], pop: [12, 10], gem: [10, 10], cube: [10, 10], note: [10, 12] };
 
 class Item {
   constructor(kind, cx, cy, extra) {
@@ -4450,6 +4624,9 @@ class Item {
         ctx.globalAlpha = 1;
         break;
       case 'gem': ctx.drawImage(ICONS.gem, x, y); break;
+      case 'note':
+        ctx.globalAlpha = 0.4 + Math.sin(this.t * 0.1) * 0.15; ctx.drawImage(glowSprite('#ffe680'), x - 10, y - 10, 30, 32); ctx.globalAlpha = 1;
+        ctx.drawImage(noteSprite(), x, y); break;
       case 'cube': ctx.drawImage(ICONS.cube, x, y); break;
       case 'heart': ctx.drawImage(ICONS.heart, x + 1, y + 1); break;
       case 'key': ctx.drawImage(ICONS.key, x, y); break;
@@ -4877,6 +5054,7 @@ const Game = {
     this.bannerObj = null; this.bumps = {}; this.powerBlocks = []; this.powerIdx = 0; this.nearSign = null;
     this.peekT = 400; this.thunderT = irand(500, 900); this.flashT = 0; this.superFlash = 0; this.doorMsgT = 0;
     this.run = { subs: 0, diamonds: [false, false, false], deaths: 0, damage: 0, frames: 0, kills: 0, gems: 0 };
+    this.pin = null;
     this.abil = new Set([...(L.def.abil || []), ...Save.data.abilities]);
     this.skin = Save.data.skin;
     const sk = SKINS.find((s) => s.id === this.skin) || SKINS[0];
@@ -4941,6 +5119,8 @@ const Game = {
       case 'd': en(Dron); break;
       case 'Z': this.enemies.push(new Carambano(cx, by)); break;
       case 'X': en(Caja); break;
+      case 'q': en(Cofre); break;
+      case 'note': it('note', { idx: s.note, old: !!Save.data.notes[s.note] }); break;
       case 'W': this.bossTrigger = { x: cx, y: by }; break;
       default: break;
     }
@@ -5017,7 +5197,25 @@ const Game = {
       case 'key': this.keys++; Sound.play('key'); this.floatText(cx, cy - 8, '¡LLAVE!', '#ffd23f'); break;
       case 'power': this.givePower(it.type); break;
       case 'orb': this.unlockAbility(it.ability); break;
+      case 'note': {
+        const first = !Save.data.notes[it.idx];
+        Save.data.notes[it.idx] = true; Save.save();
+        Sound.play('page'); this.burst(cx, cy, 12, '#ffe680', 1.5);
+        if (first) this.addSubs(10, cx, cy);
+        if (NOTES.every((n, i) => Save.data.notes[i])) Ach.unlock('notas');
+        UI.notePopup(it.idx, first);
+        break;
+      }
     }
+  },
+
+  showPin() {
+    const p = this.player;
+    if (!p || p.dead) return;
+    this.pin = { id: PINS[(this.pinIdx = ((this.pinIdx || 0) + 1) % PINS.length)], t: 0 };
+    Sound.play('pin');
+    Save.data.stats.pins++;
+    Ach.unlock('pin');
   },
 
   givePower(type) {
@@ -5088,7 +5286,8 @@ const Game = {
   },
 
   hitEnemy(e, dmg, how) {
-    if (!e.alive) return;
+    if (!e.alive || e.ignoreHits) return;
+    if (e.kind === 'cofre') { e.open(); return; }
     if (e.isVerity) { e.hitBy(how === 'stomp' ? 'stomp' : 'laser'); this.addSuper(0.05); return; }
     if (e.intangible && e.intangible()) return;
     if ((how === 'dash' || how === 'stomp') && e.hitCD > 0) return;
@@ -5118,6 +5317,8 @@ const Game = {
       const type = list[this.powerIdx++ % list.length];
       this.items.push(new Item('power', tx * TILE + 8, ty * TILE + 8, { type, rise: 16 }));
       Sound.play('bump');
+    } else if (t === T.TNT) {
+      this.igniteTile(tx, ty, 50);
     } else {
       this.bumps[key] = 6;
       Sound.play('bump');
@@ -5132,7 +5333,17 @@ const Game = {
     for (const [x, y] of this.powerBlocks) if (this.level.get(x, y) === T.USED) this.level.set(x, y, T.POWER);
   },
 
-  breakTile(tx, ty) {
+  // La TNT (como en Minecraft) se enciende y explota poco después.
+  igniteTile(tx, ty, fuse) {
+    if (this.level.get(tx, ty) !== T.TNT) return false;
+    this.level.set(tx, ty, T.AIR);
+    this.enemies.push(new TntPrimed(tx, ty, fuse || 60));
+    Sound.play('fuse');
+    return true;
+  },
+
+  breakTile(tx, ty, chain) {
+    if (this.level.get(tx, ty) === T.TNT) return this.igniteTile(tx, ty, chain ? irand(12, 26) : 50);
     if (this.level.get(tx, ty) !== T.BREAK) return false;
     this.level.set(tx, ty, T.AIR);
     for (let i = 0; i < 8; i++) {
@@ -5217,14 +5428,14 @@ const Game = {
     const p = this.player;
     if (owner !== 'player' && !p.dead && Math.hypot(p.cx - x, p.cy - y) < r) p.hurt(x);
     for (const e of this.enemies) if (e.alive && !e.isVerity && Math.hypot(e.cx - x, e.cy - y) < r) this.hitEnemy(e, dmg || 3, 'boom');
-    if (owner === 'player' && this.boss) {
+    if ((owner === 'player' || owner === 'tnt') && this.boss) {
       const B = this.boss;
       if (Math.abs(B.cx - x) < r + B.w / 2 && Math.abs(B.y + B.h / 2 - y) < r + B.h / 2) B.hit(dmg || 2, 'shot');
     }
     const R = Math.ceil(r / TILE);
     const cx = Math.floor(x / TILE), cy = Math.floor(y / TILE);
     for (let ty = cy - R; ty <= cy + R; ty++) for (let tx = cx - R; tx <= cx + R; tx++) {
-      if (Math.hypot(tx * TILE + 8 - x, ty * TILE + 8 - y) < r) this.breakTile(tx, ty);
+      if (Math.hypot(tx * TILE + 8 - x, ty * TILE + 8 - y) < r) this.breakTile(tx, ty, true);
     }
   },
 
@@ -5278,7 +5489,10 @@ const Game = {
     const record = !info.best || t < info.best;
     if (record) info.best = t;
     Save.data.stats.playFrames += t;
-    let trophies = (first ? 10 : 1) + newDiamonds * 3 + (def.boss && first ? 20 : 0);
+    // Jugador estelar (como en Brawl Stars): sin daño o con los 3 diamantes en la misma partida.
+    const star = this.run.damage === 0 || (!def.boss && this.run.diamonds.every(Boolean));
+    if (star) Save.data.stats.starPlayer++;
+    let trophies = (first ? 10 : 1) + newDiamonds * 3 + (def.boss && first ? 20 : 0) + (star ? 5 : 0);
     Save.data.trophies += trophies;
     const drops = [];
     if (first) drops.push(def.boss ? 2 : 0);
@@ -5292,7 +5506,7 @@ const Game = {
     if (def.speedGoal && t < def.speedGoal) Ach.unlock('speed');
     Ach.check();
     Save.save();
-    const result = { def, run: this.run, info, first, record: record && !first, newDiamonds, time: t, trophies, drops };
+    const result = { def, run: this.run, info, first, record: record && !first, newDiamonds, time: t, trophies, drops, star };
     if (def.final) UI.showEnding(result); else UI.showComplete(result);
   },
 
@@ -5343,6 +5557,8 @@ const Game = {
     if (this.state === 'menu' && this.demo) { this.demo.x += 0.45; return; }
     if (this.state !== 'play') return;
     if (Input.pressed('pause')) { UI.pause(); return; }
+    if (Input.pressed('emote')) this.showPin();
+    if (this.pin && ++this.pin.t > 110) this.pin = null;
     const p = this.player;
     if (!p.exiting && !p.dead) this.run.frames++;
 
@@ -5428,6 +5644,8 @@ const Game = {
       if (!e.alive || p.dead || p.exiting || !overlap(p, e)) continue;
       const fromTop = p.pounding || (p.vy > 0 && p.prevY + p.h <= e.y + 6);
       if (e.harmless) {
+        if (e.kind === 'cofre') { e.open(); continue; }
+        if (e.ignoreHits) continue;
         if (p.dashT > 0) this.hitEnemy(e, 3, 'dash');
         else if (fromTop) { this.hitEnemy(e, 2, 'stomp'); p.vy = -6; p.noCut = true; p.pounding = false; }
         continue;
@@ -5522,21 +5740,29 @@ const Game = {
 
   updatePeeks() {
     const L = this.level;
-    if (L.world === 3 && !this.boss && this.mode === 'level') {
+    // Verity se asoma por las esquinas: mucho en la mansión y, a veces, en los demás mundos.
+    if (!this.boss && this.mode === 'level') {
       if (--this.peekT <= 0) {
-        this.peekT = irand(420, 900);
-        for (let tries = 0; tries < 40; tries++) {
-          const tx = irand(Math.floor(this.cam.x / TILE) + 1, Math.floor((this.cam.x + VW) / TILE) - 1);
-          const ty = irand(Math.floor(this.cam.y / TILE) + 2, Math.floor((this.cam.y + VH) / TILE) - 2);
-          if (!L.solid(tx, ty) || !L.solid(tx, ty - 1)) continue;
-          const side = !L.solid(tx - 1, ty) ? -1 : !L.solid(tx + 1, ty) ? 1 : 0;
-          if (!side || Math.abs(tx * TILE - this.player.cx) < 56) continue;
-          this.peeks.push({ tx, ty, side, t: 0 });
+        this.peekT = L.world === 3 ? irand(420, 900) : irand(1300, 2600);
+        // Busca esquinas de pared visibles (bloque sólido con aire a un lado) o,
+        // en zonas abiertas, un trozo de suelo por detrás del que asomar la cabeza.
+        const walls = [], floors = [];
+        const x0 = Math.floor(this.cam.x / TILE) + 1, x1 = Math.floor((this.cam.x + VW) / TILE) - 1;
+        const y0 = Math.floor(this.cam.y / TILE) + 2, y1 = Math.floor((this.cam.y + VH) / TILE) - 1;
+        for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+          if (!L.solid(tx, ty) || Math.abs(tx * TILE + 8 - this.player.cx) < 56) continue;
+          if (L.solid(tx, ty - 1)) {
+            if (L.get(tx - 1, ty) === T.AIR) walls.push({ tx, ty, side: -1 });
+            else if (L.get(tx + 1, ty) === T.AIR) walls.push({ tx, ty, side: 1 });
+          } else if (L.get(tx, ty - 1) === T.AIR && L.get(tx, ty - 2) === T.AIR) floors.push({ tx, ty, side: 0 });
+        }
+        const spots = walls.length && (!floors.length || Math.random() < 0.6) ? walls : floors;
+        if (spots.length) {
+          this.peeks.push(Object.assign(choice(spots), { t: 0 }));
           Sound.play('heartbeat');
-          break;
         }
       }
-      if (--this.thunderT <= 0) { this.thunderT = irand(900, 1600); this.flashT = 14; Sound.play('thunder'); }
+      if (L.world === 3 && --this.thunderT <= 0) { this.thunderT = irand(900, 1600); this.flashT = 14; Sound.play('thunder'); }
     }
     for (const pk of this.peeks) pk.t++;
     this.peeks = this.peeks.filter((pk) => pk.t < 120);
@@ -5649,6 +5875,7 @@ Object.assign(Game, {
           case T.CACTUS: img = A.cactus; break;
           case T.BUSH: img = A.bush; break;
           case T.PAD: img = A.pad; break;
+          case T.TNT: img = A.tnt; break;
           default: continue;
         }
         const bump = this.bumps[tx + ',' + ty];
@@ -5686,6 +5913,14 @@ Object.assign(Game, {
     const head = sprite('vhead', 14, 13, (g) => drawVerityHead(g, 0, 0));
     for (const pk of this.peeks) {
       const e = Math.sin((pk.t / 120) * Math.PI);
+      if (!pk.side) {
+        // Asoma por detrás del suelo: solo se ve la parte que queda por encima del bloque.
+        const top = Math.round(pk.ty * TILE - camY), rise = Math.min(1, e * 1.6) * 12;
+        ctx.save(); ctx.beginPath(); ctx.rect(Math.round(pk.tx * TILE - camX) - 2, top - 16, 20, 16); ctx.clip();
+        ctx.drawImage(head, Math.round(pk.tx * TILE + 1 - camX), Math.round(top + 3 - rise));
+        ctx.restore();
+        continue;
+      }
       const out = Math.min(1, e * 1.6) * 9;
       const x = pk.side < 0 ? pk.tx * TILE + 2 - out : pk.tx * TILE + 16 - 12 + out;
       ctx.save();
@@ -5930,6 +6165,10 @@ Object.assign(Game, {
         bar(x, s.y, sw, 2.2 * u, k, i < p.ammo ? '#ff9a1a' : 'rgba(255,154,26,0.45)');
       }
       if (p.hidden) text('ESCONDIDO', s.x, s.y - 6 * u, 6 * u, '#7dff8a', 'center');
+      if (this.pin) {
+        const k = Math.min(1, this.pin.t / 6) * (this.pin.t > 95 ? Math.max(0, (110 - this.pin.t) / 15) : 1);
+        if (k > 0) drawPin(g, this.pin.id, s.x, s.y - 20 * u, 12 * u * k);
+      }
     }
     for (const t of this.texts) {
       g.globalAlpha = Math.min(1, t.life / 20);
@@ -6012,6 +6251,18 @@ const ACHIEVEMENTS = [
   { id: 'dash100', name: 'Turbo', desc: 'Usa el dash 100 veces.', goal: 100, stat: 'dashes', reward: 30 },
   { id: 'deaths10', name: 'Nunca te rindas', desc: 'Muere 10 veces. ¡Sigue intentándolo!', goal: 10, stat: 'deaths', reward: 15 },
   { id: 'daily3', name: 'Fan fiel', desc: 'Reclama la recompensa diaria 3 días seguidos.', reward: 50 },
+  { id: 'tnt5', name: '¡Boom, como en Minecraft!', desc: 'Haz explotar 5 bloques de TNT.', goal: 5, stat: 'tnt', reward: 30 },
+  { id: 'cofres10', name: 'Saqueador de cofres', desc: 'Abre 10 cofres.', goal: 10, stat: 'chests', reward: 40 },
+  { id: 'notas', name: 'Investigador de Verity', desc: 'Encuentra las 9 notas del diario de Verity.', reward: 150 },
+  { id: 'pin', name: '¡GG!', desc: 'Usa un pin, como en Brawl Stars.', reward: 10 },
+  { id: 'estelar5', name: 'Jugador Estelar', desc: 'Consigue 5 veces el título de Jugador Estelar.', goal: 5, stat: 'starPlayer', reward: 60 },
+];
+
+// Frases amarillas del título, como en la pantalla de inicio de Minecraft.
+const SPLASHES = [
+  '¡Ahora en 2.5D!', '¡Sobreviví al mod Verity!', '¡Hecho de bloques!', '¡Abre tus Kikin Drops!', '¡Como Brawl Stars, pero con Kikin!',
+  '¡No mires a los lados!', '¡74 suscriptores y subiendo!', '¡Suscríbete!', '¡Atrapagemas!', '¡Sssss... BOOM!', '¡Diamantes!',
+  '¡Verity te está mirando!', '¡GG!', '¡También con mando!', '¡1K visitas!', '¡Activa la campanita!', '¡Cuidado con la TNT!', '¡Jugador Estelar!',
 ];
 
 const TROPHY_ROAD = [
@@ -6091,6 +6342,8 @@ const UI = {
       this.action(b.dataset.ui, b);
     });
     this.$('#btn-pause').addEventListener('click', () => { Sound.resume(); this.pause(); });
+    drawPin(this.$('#btn-pin canvas').getContext('2d'), 'feliz', 20, 18, 14);
+    this.$('#btn-pin').addEventListener('click', () => { Sound.resume(); Game.showPin(); });
     const unlockAudio = () => Sound.resume();
     window.addEventListener('pointerdown', unlockAudio);
     window.addEventListener('keydown', unlockAudio);
@@ -6117,6 +6370,7 @@ const UI = {
       case 'shop': this.showShop(); break;
       case 'drops': this.showDrops(); break;
       case 'trophy': this.showTrophies(); break;
+      case 'diary': this.showDiary(); break;
       case 'ach': this.showAch(); break;
       case 'settings': this.settingsFrom = 'title'; this.showSettings(); break;
       case 'settings-pause': this.settingsFrom = 'pause'; this.showSettings(); break;
@@ -6160,6 +6414,7 @@ const UI = {
     Save.save();
     Game.toMenu();
     this.refreshWallet();
+    this.$('#splash').textContent = choice(SPLASHES);
     this.show('title');
     const r = this.claimDaily();
     if (r) {
@@ -6508,11 +6763,17 @@ const UI = {
     rb.onclick = () => this.confirmReset();
     rs.appendChild(rb); list.appendChild(rs);
     list.appendChild(this.el('div', 'help',
-      '<b>Teclado:</b> ← → o A/D moverse · Espacio/W saltar · J/C/F atacar · Q/E/V SÚPER · Shift/X dash · ↓/S golpe al suelo (y bajar de plataformas) · Esc pausa. ' +
+      '<b>Teclado:</b> ← → o A/D moverse · Espacio/W saltar · J/C/F atacar · Q/E/V SÚPER · Shift/X dash · ↓/S golpe al suelo (y bajar de plataformas) · G/T pin · Esc pausa. ' +
       '<b>Mando:</b> A saltar, X atacar, Y/LB súper, B dash. ' +
       '<b>Combate:</b> tienes 3 disparos que se recargan solos. Al golpear enemigos se llena el SÚPER. ' +
       '<b>Gráficos:</b> si el juego va lento en tu móvil, elige «Clásico 2D». ' +
       'Juego fan hecho para el canal de YouTube <b>@KikinJuega_YT</b>.'));
+    list.appendChild(this.el('div', 'refs',
+      '<b>Referencias y homenajes:</b> ' +
+      '<b>Minecraft</b> (Mojang Studios): el mundo de bloques, zombis, esqueletos, arañas, explotones que hacen «sssss», TNT, cofres, diamantes y antorchas. ' +
+      '<b>Brawl Stars</b> (Supercell): gemas, cubos de poder, Súper, trofeos, Kikin Drops, pines, Jugador Estelar y los modos Atrapagemas y Supervivencia. ' +
+      '<b>Mod Verity</b> de Minecraft: Verity y su sonrisa, como en el primer video del canal. ' +
+      'KikinJuega: La Aventura es un juego fan sin relación oficial con Mojang, Microsoft ni Supercell. Los personajes son dibujos propios inspirados en esos juegos.'));
     this.show('settings');
   },
 
@@ -6544,6 +6805,32 @@ const UI = {
     this.show('popup');
   },
 
+  notePopup(idx, first) {
+    Game.state = 'popup';
+    Input.clear();
+    const found = NOTES.filter((n, i) => Save.data.notes[i]).length;
+    this.popup(first ? '¡NOTA ENCONTRADA!' : 'NOTA DEL DIARIO', '<div class="note-card">' + NOTES[idx].text + '</div><p>Diario de Verity: ' + found + '/' + NOTES.length + (first ? ' · +10 subs' : '') + '</p>', noteSprite(), () => {
+      Input.clear();
+      Game.state = 'play';
+      this.hideScreens();
+    }, 'SEGUIR');
+  },
+
+  showDiary() {
+    const list = this.$('#diary-list');
+    list.innerHTML = '';
+    const found = NOTES.filter((n, i) => Save.data.notes[i]).length;
+    this.$('#diary-count').textContent = found + '/' + NOTES.length;
+    list.appendChild(this.el('p', '', 'Kikin instaló el MOD VERITY en Minecraft... y algo salió del juego. Encuentra las notas escondidas por los niveles para descubrir la historia.'));
+    NOTES.forEach((n, i) => {
+      list.appendChild(Save.data.notes[i]
+        ? this.el('div', 'note-card', n.text)
+        : this.el('div', 'note-card missing', 'Nota ' + (i + 1) + ': ??? — escondida en el nivel ' + n.lv));
+    });
+    if (Save.data.ach.campeon) list.appendChild(this.el('div', 'note-card', '<b>' + FINAL_NOTE + '</b>'));
+    this.show('diary');
+  },
+
   abilityPopup(a) {
     const info = ABILITY_INFO[a];
     Game.state = 'popup';
@@ -6566,7 +6853,8 @@ const UI = {
     const p = this.$('#done-panel');
     const states = r.run.diamonds.map((d, i) => (d ? 2 : r.info.diamonds[i] ? 1 : 0));
     const next = Game.levelIndex + 1 < LEVELS.length ? Game.levelIndex + 1 : -1;
-    p.innerHTML = '<h2>¡NIVEL COMPLETADO!</h2><p>' + r.def.id + ' · ' + r.def.name + '</p>' +
+    p.innerHTML = '<h2>¡VICTORIA!</h2><p>Nivel completado · ' + r.def.id + ' · ' + r.def.name + '</p>' +
+      (r.star ? '<span class="badge gold">★ JUGADOR ESTELAR ★ +5 trofeos</span>' : '') +
       (r.def.boss ? '' : '<div class="big-dias">' + this.diaImgs(states) + '</div>') +
       '<div class="stats"><span>Subs conseguidos</span><b>+' + r.run.subs + '</b><span>Tiempo</span><b>' + fmtTime(r.time) + '</b>' +
       '<span>Enemigos</span><b>' + r.run.kills + '</b><span>Caídas</span><b>' + r.run.deaths + '</b>' +
@@ -6596,6 +6884,7 @@ const UI = {
       '<div class="stats"><span>Tiempo del jefe</span><b>' + fmtTime(r.time) + '</b><span>Diamantes totales</span><b>' + Save.diamondCount() + '/' + TOTAL_DIAMONDS + '</b><span>Trofeos</span><b>' + Save.data.trophies + '</b></div>' +
       this.rewardsLine(r) +
       '<span class="badge gold">SKIN «KIKIN ROBOT» DESBLOQUEADA</span>' +
+      '<div class="note-card">' + FINAL_NOTE + '</div>' +
       '<p>Sigue jugando en el Modo Infinito, abre tus Kikin Drops o busca los diamantes que te faltan.</p>';
     const row = this.el('div', 'row');
     const menu = this.el('button', 'btn', 'MENÚ');
@@ -6664,6 +6953,7 @@ const UI = {
     const playing = Game.state === 'play' && !this.cur;
     this.$('#touch').classList.toggle('show', playing && this.touchEnabled());
     this.$('#btn-pause').classList.toggle('show', playing);
+    this.$('#btn-pin').classList.toggle('show', playing);
   },
 
   // Muestra solo los botones de los poderes que tienes.
@@ -6724,7 +7014,7 @@ window.kikinPause = function () {
 // Coordenadas: 1 unidad = 1 bloque. x hacia la derecha, y hacia arriba, z hacia la cámara.
 
 const CUBE_T = new Uint8Array(32);
-[T.GROUND, T.ALT, T.BREAK, T.USED, T.DOOR, T.SLIME, T.ICE, T.CACTUS, T.BONUS, T.POWER, T.PAD].forEach((t) => { CUBE_T[t] = 1; });
+[T.GROUND, T.ALT, T.BREAK, T.USED, T.DOOR, T.SLIME, T.ICE, T.CACTUS, T.BONUS, T.POWER, T.PAD, T.TNT].forEach((t) => { CUBE_T[t] = 1; });
 
 const ENV = {
   1: { sky: ['#58b0ff', '#cdefff'], hemi: [0xcfe8ff, 0x6a8a4a, 2.1], sun: [0xfff2d8, 2.4], fog: [0xcdefff, 55, 130], outdoor: true },
@@ -6846,7 +7136,7 @@ const R3D = {
   atlas(world) {
     if (this.atlases[world]) return this.atlases[world];
     const A = tileAtlas(world);
-    const keys = ['g0', 'g1', 'g2', 'gt0', 'gt1', 'gt2', 'top0', 'top1', 'top2', 'a0', 'a1', 'brk', 'used', 'door', 'slime', 'ice', 'qsand', 'cactus', 'pad', 'crate', 'bush', 'planks', 'glass'];
+    const keys = ['g0', 'g1', 'g2', 'gt0', 'gt1', 'gt2', 'top0', 'top1', 'top2', 'a0', 'a1', 'brk', 'used', 'door', 'slime', 'ice', 'qsand', 'cactus', 'pad', 'crate', 'bush', 'planks', 'glass', 'tnt', 'tnttop'];
     const [c, g] = mkCanvas(128, 128);
     const map = {};
     const e = 0.15 / 128;
@@ -7107,10 +7397,10 @@ const R3D = {
             if (air) this.decoTop(B('deco'), world, x, y + 1, h);
             break;
           }
-          case T.ALT: case T.BREAK: case T.USED: case T.DOOR: case T.SLIME: case T.ICE: case T.CACTUS: case T.PAD: {
-            const key = { [T.ALT]: 'a' + (v % 2), [T.BREAK]: 'brk', [T.USED]: 'used', [T.DOOR]: 'door', [T.SLIME]: 'slime', [T.ICE]: 'ice', [T.CACTUS]: 'cactus', [T.PAD]: 'pad' }[t];
+          case T.ALT: case T.BREAK: case T.USED: case T.DOOR: case T.SLIME: case T.ICE: case T.CACTUS: case T.PAD: case T.TNT: {
+            const key = { [T.ALT]: 'a' + (v % 2), [T.BREAK]: 'brk', [T.USED]: 'used', [T.DOOR]: 'door', [T.SLIME]: 'slime', [T.ICE]: 'ice', [T.CACTUS]: 'cactus', [T.PAD]: 'pad', [T.TNT]: 'tnt' }[t];
             const u = M[key];
-            this.block(B('s' + world), x, y, 1, { front: u, side: u, top: t === T.PAD ? M.pad : u, bottom: u }, cull, 1);
+            this.block(B('s' + world), x, y, 1, { front: u, side: u, top: t === T.TNT ? M.tnttop : u, bottom: u }, cull, 1);
             if (t === T.ALT && world === 2 && !cube(x, ty + 1) && h > 0.75) this.stalactite(B('deco'), x, y, h);
             if (t === T.CACTUS) for (let d = 0; d < D; d++) for (let k = 0; k < 2; k++) this.boxC(B('deco'), x - 0.08, y + 0.3 + k * 0.4, 0.2 - d, x, y + 0.34 + k * 0.4, 0.24 - d, [0.95, 0.93, 0.8]);
             break;
@@ -7330,6 +7620,10 @@ const R3D = {
       add(head, this.box(0.04, 0.22, 0.04), this.lam(0x6a727e), 0, 0.66, 0);
       add(head, this.box(0.1, 0.1, 0.1), glow(0xff3030), 0, 0.8, 0);
       add(head, this.box(0.46, 0.1, 0.02), glow(0xff3030), 0, 0.3, 0.285);
+    } else if (f === 'minero') {
+      add(armR, this.box(0.06, 0.6, 0.06), this.lam(0x6a4a2a), 0, -0.4, 0.2).rotation.x = 0.9;
+      const pick = add(armR, this.box(0.06, 0.08, 0.5), this.lam(0x8ec8f0), 0, -0.62, 0.38);
+      pick.rotation.x = 0.9;
     } else if (f === 'momia') {
       add(head, this.box(0.08, 0.06, 0.02), glow(0xffcc33), -0.12, 0.28, 0.285);
       add(head, this.box(0.08, 0.06, 0.02), glow(0xffcc33), 0.12, 0.28, 0.285);
@@ -7675,6 +7969,41 @@ const R3D = {
       v.update = (en) => { this.place(root, en); root.position.x += en.state === 'shake' ? (Game.frame % 4 < 2 ? -0.05 : 0.05) : 0; };
       return v;
     },
+    cofre(e) {
+      const root = new THREE.Group();
+      const W = this.lam(0xa8743a), D = this.lam(0x5a3a18), M = this.lam(0xd8d8e0);
+      root.add(this.mesh(this.box(0.86, 0.5, 0.7), [D, D, D, D, W, D], 0, 0.25, 0));
+      const lidPivot = new THREE.Group(); lidPivot.position.set(0, 0.5, -0.35); root.add(lidPivot);
+      const lid = this.mesh(this.box(0.86, 0.24, 0.7), [D, D, W, D, W, D], 0, 0.12, 0.35); lidPivot.add(lid);
+      root.add(this.mesh(this.box(0.14, 0.18, 0.04), M, 0, 0.48, 0.36));
+      const glow = this.mesh(this.box(0.7, 0.04, 0.55), this.bas(0xffd23f), 0, 0.5, 0); root.add(glow);
+      const v = { root, shadow: this.makeShadow(), shadowSize: 0.5 };
+      v.update = (en) => {
+        this.place(root, en);
+        root.rotation.y = -0.25;
+        lidPivot.rotation.x = -(en.openT / 20) * 1.7;
+        glow.visible = en.opened;
+        this.shadowFor(v, en);
+      };
+      return v;
+    },
+    tnt(e) {
+      const A = this.atlas(1);
+      const [cv, g] = mkCanvas(16, 16); g.drawImage(tileAtlas(1).tnt, 0, 0);
+      const mat = new THREE.MeshLambertMaterial({ map: this.tex(cv, 'tntm') , emissive: 0x000000 });
+      const root = new THREE.Group();
+      const m = this.mesh(this.box(1, 1, 1), mat, 0, 0.5, 0); root.add(m);
+      const v = { root, shadow: this.makeShadow(), shadowSize: 0.55, mat };
+      void A;
+      v.update = (en) => {
+        this.place(root, en);
+        const k = 1 + (en.fuse < 20 ? (20 - en.fuse) / 60 : 0);
+        m.scale.setScalar(k);
+        v.mat.emissive.setHex(Math.floor(en.fuse / 6) % 2 === 0 ? 0xaaaaaa : 0x000000);
+        this.shadowFor(v, en);
+      };
+      return v;
+    },
     caja(e) {
       const A = this.atlas(6);
       const [cv, g] = mkCanvas(16, 16); g.drawImage(tileAtlas(6).crate, 0, 0);
@@ -7888,6 +8217,11 @@ const R3D = {
         obj = this.mesh(this.box(0.42, 0.42, 0.42), new THREE.MeshLambertMaterial({ map: this.tex(cv, 'pcube'), emissive: 0x0a3a10 }));
         v.light = '#3fdc5a'; break;
       }
+      case 'note': {
+        const [cv, g] = mkCanvas(10, 12); g.drawImage(noteSprite(), 0, 0);
+        obj = this.mesh(this.geo('noteP', () => new THREE.PlaneGeometry(0.55, 0.66)), new THREE.MeshBasicMaterial({ map: this.tex(cv, 'notem'), side: THREE.DoubleSide, transparent: !!it.old, opacity: it.old ? 0.5 : 1 }));
+        v.spin = 0.03; v.light = '#ffe680'; break;
+      }
       case 'orb': {
         const c = ABILITY_INFO[it.ability].color;
         obj = new THREE.Group();
@@ -8053,6 +8387,30 @@ const R3D = {
     w.geometry.attributes.position.needsUpdate = true;
   },
 
+  syncPeeks(G) {
+    if (!this.peekPool) {
+      const [hc, hg] = mkCanvas(14, 13); drawVerityHead(hg, 0, 0);
+      const Y = this.lam(0xd8c860), face = new THREE.MeshLambertMaterial({ map: this.tex(hc, 'vface') });
+      this.peekPool = [0, 1].map(() => { const m = this.mesh(this.box(0.8, 0.74, 0.62), [Y, Y, Y, Y, face, Y]); m.visible = false; this.scene.add(m); return m; });
+    }
+    this.peekPool.forEach((m, i) => {
+      const pk = G.peeks[i];
+      m.visible = !!pk;
+      if (!pk) return;
+      const e = Math.sin((pk.t / 120) * Math.PI), out = Math.min(1, e * 1.6) * 0.55;
+      if (!pk.side) {
+        // Al fondo del bloque (delante de la pared del fondo), subiendo por encima de él.
+        m.position.set(pk.tx + 0.5, this.H - pk.ty - 0.5 + out * 1.5, 0.5 - this.DEPTH + 0.33);
+        m.rotation.y = 0; m.scale.setScalar(1.3);
+        return;
+      }
+      m.scale.setScalar(1);
+      const x = pk.side < 0 ? pk.tx + 0.4 - out : pk.tx + 0.6 + out;
+      m.position.set(x, this.H - pk.ty - 0.45, 0.05);
+      m.rotation.y = pk.side < 0 ? -0.5 : 0.5;
+    });
+  },
+
   syncGas(G) {
     const g = G.gas;
     this.gasMesh.visible = !!g;
@@ -8148,6 +8506,7 @@ const R3D = {
     this.syncParticles(G);
     this.syncWeather(G, cx, cy);
     this.syncGas(G);
+    this.syncPeeks(G);
     if (G.frame % 20 === 0 || !this.lavaSpots) this.lavaSpots = this.findLava(cx);
     this.syncLights(G, cx, cy);
     let boost = 0;
@@ -8172,6 +8531,7 @@ const R3D = {
     this.ringPool.forEach((r) => { r.visible = false; });
     this.ghostPool.forEach((r) => { r.visible = false; });
     this.weather.visible = false; this.gasMesh.visible = false; this.gasPuffs.forEach((p) => { p.visible = false; });
+    if (this.peekPool) this.peekPool.forEach((m) => { m.visible = false; });
     this.points.forEach((l) => { l.intensity = 0; });
     this.hemi.intensity = this.baseHemi;
     this.renderer.render(this.scene, this.camera);
