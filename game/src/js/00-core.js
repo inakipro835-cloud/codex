@@ -72,8 +72,12 @@ const Save = {
       skins: ['clasico'],
       skin: 'clasico',
       ach: {},
-      stats: { stomps: 0, kills: 0, laserKills: 0, deaths: 0, jumps: 0, dashes: 0, playFrames: 0, bossWins: 0 },
-      settings: { music: true, sfx: true, vibrate: true, shake: true, controls: 'auto', ctrlScale: 1, ctrlAlpha: 0.6 },
+      stats: { stomps: 0, kills: 0, laserKills: 0, shotKills: 0, deaths: 0, jumps: 0, dashes: 0, playFrames: 0, bossWins: 0, supers: 0, gemsTotal: 0, dropsOpened: 0, bushKills: 0, legendaries: 0 },
+      settings: { music: true, sfx: true, vibrate: true, shake: true, controls: 'auto', ctrlScale: 1, ctrlAlpha: 0.6, graphics: '3d' },
+      gems: 0,               // gemas (moneda especial)
+      trophies: 0,
+      trophyClaimed: [],
+      drops: [],             // Kikin Drops sin abrir (rareza inicial)
       daily: { last: '', streak: 0 },
       endlessBest: 0,
     };
@@ -99,6 +103,13 @@ const Save = {
     this.data.subs += n;
     if (n > 0) this.data.totalSubs += n;
   },
+  addGems(n) {
+    this.data.gems += n;
+    if (n > 0) this.data.stats.gemsTotal += n;
+  },
+  addDrop(rarity) {
+    this.data.drops.push(rarity || 0);
+  },
   levelInfo(id) {
     if (!this.data.levels[id]) this.data.levels[id] = { done: false, diamonds: [false, false, false], best: 0 };
     return this.data.levels[id];
@@ -112,7 +123,7 @@ const Save = {
 
 // ---------- Controles (teclado, táctil y mando) ----------
 const Input = {
-  actions: ['left', 'right', 'up', 'down', 'jump', 'dash', 'fire', 'pause'],
+  actions: ['left', 'right', 'up', 'down', 'jump', 'dash', 'fire', 'super', 'pause'],
   keyMap: {
     ArrowLeft: ['left'], KeyA: ['left'],
     ArrowRight: ['right'], KeyD: ['right'],
@@ -121,6 +132,7 @@ const Input = {
     Space: ['jump'], KeyK: ['jump'], KeyZ: ['jump'],
     ShiftLeft: ['dash'], ShiftRight: ['dash'], KeyX: ['dash'], KeyL: ['dash'],
     KeyJ: ['fire'], KeyC: ['fire'], KeyF: ['fire'],
+    KeyQ: ['super'], KeyE: ['super'], KeyV: ['super'],
     Escape: ['pause'], KeyP: ['pause'],
   },
   codes: new Set(),
@@ -161,7 +173,8 @@ const Input = {
       if (ay > 0.5 || b(13)) p.down = true;
       if (b(0)) p.jump = true;
       if (b(1) || b(5) || b(7)) p.dash = true;
-      if (b(2) || b(3) || b(4) || b(6)) p.fire = true;
+      if (b(2) || b(6)) p.fire = true;
+      if (b(3) || b(4)) p.super = true;
       if (b(9)) p.pause = true;
       if (Object.keys(p).length) this.usingPad = true;
     }

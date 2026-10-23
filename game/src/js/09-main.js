@@ -1,5 +1,15 @@
 // Arranque y bucle principal (60 actualizaciones por segundo).
 
+function applyGraphics() {
+  const want = Save.data.settings.graphics !== '2d';
+  const c3 = document.getElementById('game3d');
+  if (want && !R3D.ok) R3D.init(c3);
+  R3D.active = want && R3D.ok;
+  c3.style.display = R3D.active ? 'block' : 'none';
+  if (R3D.active && Game.level && Game.state !== 'menu') R3D.setLevel(Game.level);
+  if (R3D.active && Game.state === 'menu') R3D.L = null;
+}
+
 (function boot() {
   Save.load();
   const canvas = document.getElementById('game');
@@ -20,6 +30,7 @@
     }
     Game.bctx.imageSmoothingEnabled = false;
     main.imageSmoothingEnabled = false;
+    R3D.resize(window.innerWidth, window.innerHeight, W, H);
     if (Game.player && Game.state !== 'menu') Game.updateCamera(true);
     UI.applyControls();
     UI.checkRotate();
@@ -27,6 +38,7 @@
 
   Input.init();
   UI.init();
+  applyGraphics();
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
@@ -53,7 +65,13 @@
     }
     if (steps === 4) acc = 0;
     UI.syncTouch();
-    Game.render(main, W, H);
+    try {
+      Game.render(main, W, H);
+    } catch (e) {
+      // Si la vista 2.5D falla en este móvil, sigue con la vista clásica.
+      if (R3D.active) { console.error(e); R3D.active = false; document.getElementById('game3d').style.display = 'none'; }
+      else throw e;
+    }
   }
   requestAnimationFrame(loop);
 })();

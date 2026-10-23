@@ -26,7 +26,8 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); touch-action: none; user-select: none; -webkit-user-select: none; }
-canvas#game { position: fixed; inset: 0; width: 100vw; height: 100vh; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+canvas#game3d { position: fixed; inset: 0; width: 100vw; height: 100vh; display: none; z-index: 0; }
+canvas#game { position: fixed; inset: 0; width: 100vw; height: 100vh; image-rendering: pixelated; image-rendering: crisp-edges; display: block; z-index: 1; pointer-events: none; }
 img.px, canvas.px { image-rendering: pixelated; image-rendering: crisp-edges; }
 
 /* ---------- Botones ---------- */
@@ -148,10 +149,14 @@ input[type=range] { width: 120px; accent-color: var(--green); }
 #btn-pause { position: fixed; z-index: 6; top: max(8px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 44px; height: 44px; border-radius: 12px; border: 3px solid #000; background: rgba(20,20,30,0.6); color: #fff; font: 900 18px var(--font); display: none; cursor: pointer; }
 #btn-pause.show { display: block; }
 #touch { position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none; }
+.tb[data-act=fire] { right: calc(var(--tb) * 1.36); bottom: calc(var(--tb) * 1.05); border-color: #ff9a1a; background: rgba(120,50,0,0.5); }
+.tb[data-act=super] { right: calc(var(--tb) * 0.12); bottom: calc(var(--tb) * 1.4); width: calc(var(--tb) * 0.95); height: calc(var(--tb) * 0.95); border-color: #666; color: #999; background: rgba(40,40,40,0.5); font-size: calc(var(--tb) * 0.17); }
+.tb[data-act=super].ready { border-color: #ffe14a; color: #fff; background: radial-gradient(circle, rgba(255,225,74,0.85), rgba(255,140,0,0.6)); animation: pulse 0.6s ease-in-out infinite alternate; }
+@keyframes pulse { to { transform: scale(1.08); box-shadow: 0 0 18px #ffd23f; } }
 #touch.show { display: block; }
 .pad { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); }
 .pad-l { left: max(18px, env(safe-area-inset-left)); width: calc(var(--tb) * 2.2); height: calc(var(--tb) * 2); }
-.pad-r { right: max(18px, env(safe-area-inset-right)); width: calc(var(--tb) * 2.55); height: calc(var(--tb) * 2.25); }
+.pad-r { right: max(18px, env(safe-area-inset-right)); width: calc(var(--tb) * 2.6); height: calc(var(--tb) * 2.4); }
 .tb { pointer-events: auto; position: absolute; width: var(--tb); height: var(--tb); border-radius: 50%; border: 3px solid rgba(255,255,255,0.85); background: rgba(15,15,25,0.5); color: #fff; opacity: var(--ta); display: flex; align-items: center; justify-content: center; font: 900 calc(var(--tb) * 0.2) var(--font); touch-action: none; padding: 0; box-shadow: 0 3px 0 rgba(0,0,0,0.5); }
 .tb svg { width: 46%; height: 46%; fill: #fff; }
 .tb.on { background: rgba(255,255,255,0.4); transform: scale(0.93); }
@@ -161,7 +166,6 @@ input[type=range] { width: 120px; accent-color: var(--green); }
 .tb[data-act=down] { left: calc(var(--tb) * 0.65); bottom: calc(var(--tb) * 1.12); width: calc(var(--tb) * 0.78); height: calc(var(--tb) * 0.78); }
 .tb[data-act=jump] { right: 0; bottom: 0; width: calc(var(--tb) * 1.22); height: calc(var(--tb) * 1.22); border-color: #7dff8a; }
 .tb[data-act=dash] { right: calc(var(--tb) * 1.36); bottom: 0; border-color: #ffb45a; }
-.tb[data-act=fire] { right: calc(var(--tb) * 0.75); bottom: calc(var(--tb) * 1.36); border-color: #ff5a5a; background: rgba(120,0,0,0.5); }
 
 #toasts { position: fixed; z-index: 20; top: 8px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; pointer-events: none; align-items: center; }
 .toast { background: rgba(10,10,16,0.95); border: 3px solid var(--yellow); border-radius: 12px; padding: 6px 14px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,0.5); animation: tin 0.3s ease-out; transition: opacity 0.4s, transform 0.4s; }
@@ -176,6 +180,29 @@ input[type=range] { width: 120px; accent-color: var(--green); }
 @keyframes rot { 40%, 60% { transform: rotate(-90deg); } }
 #rotate b { font-size: 22px; color: var(--yellow); }
 
+.badge-n { display: inline-block; min-width: 1.4em; padding: 0 0.35em; border-radius: 10px; background: #ffd23f; color: #3a2a00; font-size: 0.8em; margin-left: 4px; }
+.btn.drops { background: #6a2fd0; }
+.drop-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 2vh, 14px); text-align: center; cursor: pointer; }
+.drop-stage canvas { width: clamp(110px, 38vh, 190px); height: clamp(110px, 38vh, 190px); image-rendering: auto; filter: drop-shadow(0 0 24px var(--glow, #5ee06a)); transition: transform 0.15s; }
+.drop-stage canvas.tap { animation: shakeit 0.3s; }
+.drop-stage canvas.up { animation: upit 0.5s; }
+@keyframes shakeit { 25% { transform: rotate(-12deg) scale(1.05); } 75% { transform: rotate(12deg) scale(1.05); } }
+@keyframes upit { 0% { transform: scale(1); } 40% { transform: scale(1.35); filter: brightness(2); } 100% { transform: scale(1); } }
+.drop-name { font-size: clamp(18px, 6vh, 30px); font-weight: 900; text-shadow: 2px 2px 0 #000; letter-spacing: 2px; }
+.drop-dots { display: flex; gap: 8px; }
+.drop-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #000; background: #555; display: block; }
+.drop-dots i.on { background: #fff; }
+.reward { background: var(--panel2); border: 3px solid #000; border-radius: 14px; padding: 10px 18px; display: flex; align-items: center; gap: 12px; font-weight: 900; font-size: clamp(14px, 4.5vh, 22px); }
+.reward img, .reward canvas { width: 48px; height: 48px; image-rendering: pixelated; }
+.troad { display: flex; align-items: center; gap: 10px; background: var(--panel2); border: 3px solid #000; border-radius: 12px; padding: 7px 10px; margin-bottom: 6px; }
+.troad .tt { width: 64px; font-weight: 900; color: var(--yellow); display: flex; align-items: center; gap: 4px; }
+.troad .tt img { width: 18px; height: 18px; }
+.troad .rw { flex: 1; font-weight: 800; font-size: 13px; }
+.troad.got { opacity: 0.55; }
+.troad .bar { height: 5px; background: #000; border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.troad .bar i { display: block; height: 100%; background: var(--yellow); }
+.skin .atk { font-size: 10px; color: var(--yellow); font-weight: 800; }
+.skin .tag { font-size: 9px; background: #6a2fd0; color: #fff; padding: 1px 5px; border-radius: 6px; margin-left: 4px; vertical-align: 1px; }
 @media (max-height: 360px) {
   .card { min-height: 60px; padding: 5px 8px; }
   .panel { gap: 5px; }
@@ -191,6 +218,7 @@ input[type=range] { width: 120px; accent-color: var(--green); }
 </style>
 </head>
 <body>
+<canvas id="game3d"></canvas>
 <canvas id="game"></canvas>
 <button id="btn-pause" aria-label="Pausa">II</button>
 
@@ -201,7 +229,8 @@ input[type=range] { width: 120px; accent-color: var(--green); }
     <button class="tb hide" data-act="down" aria-label="Golpe al suelo"><svg viewBox="0 0 10 10"><path d="M1 3 L5 8 L9 3 Z"/></svg></button>
   </div>
   <div class="pad pad-r">
-    <button class="tb hide" data-act="fire" aria-label="Láser">LÁSER</button>
+    <button class="tb" data-act="super" aria-label="Súper">SÚPER</button>
+    <button class="tb" data-act="fire" aria-label="Atacar">ATACAR</button>
     <button class="tb hide" data-act="dash" aria-label="Dash">DASH</button>
     <button class="tb" data-act="jump" aria-label="Saltar"><svg viewBox="0 0 10 10"><path d="M1 7 L5 2 L9 7 Z"/></svg></button>
   </div>
@@ -215,17 +244,18 @@ input[type=range] { width: 120px; accent-color: var(--green); }
         <h1 class="logo">KikinJuega</h1>
         <div class="logo-sub">LA AVENTURA</div>
         <div class="tagline">¡Escapa de Verity!</div>
-        <div class="wallet"><img class="subicon px" data-icon="sub" alt=""><b id="title-subs">0</b> subs</div>
+        <div class="wallet"><img class="subicon px" data-icon="sub" alt=""><b id="title-subs">0</b><img class="subicon px" data-icon="gem" alt=""><b id="title-gems">0</b><img class="subicon px" data-icon="trophy" alt=""><b id="title-trophies">0</b></div>
       </div>
       <nav class="menu">
         <button class="btn primary big" data-ui="play">▶ JUGAR</button>
         <button class="btn" data-ui="levels">NIVELES</button>
         <button class="btn" data-ui="endless">MODO INFINITO</button>
-        <div class="row"><button class="btn" data-ui="shop">TIENDA</button><button class="btn" data-ui="ach">LOGROS</button></div>
+        <div class="row"><button class="btn" data-ui="shop">TIENDA</button><button class="btn drops" data-ui="drops">CAJAS <span class="badge-n" id="drops-n">0</span></button></div>
+        <div class="row"><button class="btn" data-ui="trophy">TROFEOS</button><button class="btn" data-ui="ach">LOGROS</button></div>
         <div class="row"><button class="btn" data-ui="settings">AJUSTES</button><button class="btn yt" data-ui="channel">CANAL ▶</button></div>
       </nav>
     </div>
-    <div class="foot">Juego fan del canal de YouTube <b>@KikinJuega_YT</b> · v1.0</div>
+    <div class="foot">Juego fan del canal de YouTube <b>@KikinJuega_YT</b> · v2.0</div>
   </section>
 
   <section id="scr-levels" class="screen solid">
@@ -234,7 +264,7 @@ input[type=range] { width: 120px; accent-color: var(--green); }
   </section>
 
   <section id="scr-shop" class="screen solid">
-    <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>TIENDA DE SKINS</h2><span class="pill"><img class="subicon px" data-icon="sub" alt=""><b id="shop-subs">0</b></span></header>
+    <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>TIENDA DE SKINS</h2><span class="pill"><img class="subicon px" data-icon="sub" alt=""><b id="shop-subs">0</b> <img class="subicon px" data-icon="gem" alt=""><b id="shop-gems">0</b></span></header>
     <div class="scroll"><div class="grid" id="shop-grid"></div></div>
   </section>
 
@@ -246,6 +276,16 @@ input[type=range] { width: 120px; accent-color: var(--green); }
   <section id="scr-settings" class="screen solid">
     <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>AJUSTES</h2></header>
     <div class="scroll"><div class="settings" id="set-list"></div></div>
+  </section>
+
+  <section id="scr-drops" class="screen solid">
+    <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>KIKIN DROPS</h2><span class="pill" id="drops-left"></span></header>
+    <div class="drop-stage" id="drop-stage"></div>
+  </section>
+
+  <section id="scr-trophy" class="screen solid">
+    <header class="bar"><button class="btn small" data-ui="back">◀ VOLVER</button><h2>CAMINO DE TROFEOS</h2><span class="pill"><img class="subicon px" data-icon="trophy" alt=""><b id="trophy-count">0</b></span></header>
+    <div class="scroll" id="trophy-list"></div>
   </section>
 
   <section id="scr-pause" class="screen dim">

@@ -41,16 +41,32 @@ function speckle(g, x0, y0, w, h, cols, seed) {
 }
 
 const SKINS = [
-  { id: 'clasico', name: 'Kikin Clásico', price: 0, desc: 'El Kikin de siempre, listo para la aventura.' },
-  { id: 'hamster', name: 'Kikin Hámster', price: 0, unlock: 'mundo1', desc: '¡El de la foto del canal! Sus ojos rojos iluminan más en la oscuridad.' },
-  { id: 'zombi', name: 'Kikin Zombi', price: 120, desc: 'Huele un poco raro, pero corre igual.' },
-  { id: 'ninja', name: 'Kikin Ninja', price: 250, desc: 'Silencioso, rápido y con cinta roja.' },
-  { id: 'fantasma', name: 'Kikin Fantasma', price: 400, desc: 'Medio transparente. ¡Buuu!' },
-  { id: 'dorado', name: 'Kikin Dorado', price: 600, desc: 'Brilla como un trofeo de YouTube.' },
-  { id: 'diamante', name: 'Kikin Diamante', price: 800, desc: 'Hecho de diamante puro.' },
-  { id: 'verity', name: 'Kikin Verity', price: 0, unlock: 'verity', desc: 'Esa sonrisa... Se desbloquea venciendo a Verity Gigante.' },
-  { id: 'arcoiris', name: 'Kikin Arcoíris', price: 1200, desc: 'Todos los colores a la vez.' },
+  { id: 'clasico', name: 'Kikin Clásico', price: 0, attack: 'blaster', desc: 'El Kikin de siempre, listo para la aventura.' },
+  { id: 'hamster', name: 'Kikin Hámster', price: 0, unlock: 'mundo1', attack: 'rayo', desc: '¡El de la foto del canal! Dispara con sus ojos rojos y ve mejor en la oscuridad.' },
+  { id: 'zombi', name: 'Kikin Zombi', price: 120, attack: 'puno', desc: 'Huele raro, pero pega fuerte.' },
+  { id: 'ninja', name: 'Kikin Ninja', price: 250, attack: 'dagas', desc: 'Silencioso, rápido y con cinta roja.' },
+  { id: 'fantasma', name: 'Kikin Fantasma', price: 400, attack: 'rayo', desc: 'Medio transparente. ¡Buuu!' },
+  { id: 'dorado', name: 'Kikin Dorado', price: 600, attack: 'blaster', desc: 'Brilla como un trofeo de YouTube.' },
+  { id: 'diamante', name: 'Kikin Diamante', price: 800, attack: 'escopeta', desc: 'Hecho de diamante puro.' },
+  { id: 'arcoiris', name: 'Kikin Arcoíris', price: 1200, attack: 'dagas', desc: 'Todos los colores a la vez.' },
+  { id: 'luchador', name: 'Kikin Luchador', price: 30, currency: 'gems', brawl: true, attack: 'puno', desc: 'Máscara de lucha libre y puños de acero.' },
+  { id: 'vaquero', name: 'Kikin Vaquero', price: 40, currency: 'gems', brawl: true, attack: 'blaster', desc: 'El pistolero más rápido de la Arena.' },
+  { id: 'cactus', name: 'Kikin Cactus', price: 50, currency: 'gems', brawl: true, attack: 'escopeta', desc: 'Dispara espinas en abanico. ¡No lo abraces!' },
+  { id: 'dinamita', name: 'Kikin Dinamita', price: 60, currency: 'gems', brawl: true, attack: 'bomba', desc: 'Minero con casco. Lanza bombas que explotan.' },
+  { id: 'cuervo', name: 'Kikin Cuervo', price: 80, currency: 'gems', brawl: true, attack: 'dagas', desc: 'Máscara de pájaro y dagas venenosas.' },
+  { id: 'robot', name: 'Kikin Robot', price: 0, unlock: 'campeon', brawl: true, attack: 'rayo', desc: 'Se desbloquea al vencer al Mega Robot.' },
+  { id: 'verity', name: 'Kikin Verity', price: 0, unlock: 'verity', attack: 'bomba', desc: 'Esa sonrisa... Se desbloquea venciendo a Verity Gigante.' },
 ];
+
+// Ataques al estilo brawler: cada skin dispara distinto.
+const ATTACKS = {
+  blaster: { name: 'Bláster', desc: 'Disparo recto de largo alcance.' },
+  escopeta: { name: 'Escopeta', desc: '3 perdigones en abanico, corto alcance.' },
+  rayo: { name: 'Rayo', desc: 'Atraviesa a todos los enemigos.' },
+  bomba: { name: 'Bomba', desc: 'Lanza bombas en arco que explotan.' },
+  puno: { name: 'Puñetazo', desc: 'Golpe cuerpo a cuerpo muy fuerte.' },
+  dagas: { name: 'Dagas', desc: '3 dagas rápidas a la vez.' },
+};
 
 const SKIN_PAL = {
   clasico: { skin: '#dadada', skin2: '#bcbcbc', hair: '#7a7a7a', hair2: '#5c5c5c', shirt: '#8e8e8e', shirt2: '#747474', pants: '#b4b4b4', pants2: '#999999', shoes: '#4e4e4e', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#9a7272' },
@@ -61,6 +77,14 @@ const SKIN_PAL = {
   dorado: { skin: '#ffd95e', skin2: '#e6b83a', hair: '#d49a1c', hair2: '#b07c10', shirt: '#f5c542', shirt2: '#d6a42a', pants: '#e6b83a', pants2: '#c79a20', shoes: '#946e10', eye: '#563a00', eyeW: '#fff6cc', mouth: '#b07c10', feature: 'shine' },
   diamante: { skin: '#aaf5f5', skin2: '#70dede', hair: '#3fc9c9', hair2: '#22a7a7', shirt: '#5ee0e0', shirt2: '#2fc3c3', pants: '#3fb7c9', pants2: '#2a96a8', shoes: '#1d7984', eye: '#0b4a52', eyeW: '#ffffff', mouth: '#22a7a7', feature: 'shine' },
   verity: { skin: '#d9c75a', skin2: '#baa844', hair: '#d9c75a', hair2: '#baa844', shirt: '#cdbb52', shirt2: '#b2a03f', pants: '#baa844', pants2: '#9d8c35', shoes: '#887829', eye: '#0b0b0b', eyeW: '#0b0b0b', mouth: '#ffffff', feature: 'verity' },
+  luchador: { skin: '#e2b68c', skin2: '#c99a70', hair: '#2a6fd6', hair2: '#1f55a8', shirt: '#e2b68c', shirt2: '#c99a70', pants: '#2a6fd6', pants2: '#1f55a8', shoes: '#d43a2a', eye: '#111111', eyeW: '#ffffff', mouth: '#8a4a3a', feature: 'luchador' },
+  vaquero: { skin: '#f0c8a0', skin2: '#d8ae86', hair: '#6a3e1e', hair2: '#4e2c12', shirt: '#c43a3a', shirt2: '#a02c2c', pants: '#3a5aa8', pants2: '#2c4686', shoes: '#5a3a1e', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#9a6a5a', feature: 'vaquero' },
+  cactus: { skin: '#5fbf4a', skin2: '#4aa238', hair: '#ff7ab8', hair2: '#e0569a', shirt: '#56b442', shirt2: '#3f9630', pants: '#4aa238', pants2: '#3a8a2c', shoes: '#c08a4a', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#2e6a22', feature: 'cactus' },
+  dinamita: { skin: '#f0c8a0', skin2: '#d8ae86', hair: '#ffd23f', hair2: '#d4a820', shirt: '#7a5a3a', shirt2: '#5e442a', pants: '#3a4a6a', pants2: '#2c3a54', shoes: '#3a2a1a', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#ffffff', feature: 'dinamita' },
+  cuervo: { skin: '#2a2a36', skin2: '#1c1c26', hair: '#3a2a5a', hair2: '#2a1e44', shirt: '#2a2a36', shirt2: '#1c1c26', pants: '#3a2a5a', pants2: '#2a1e44', shoes: '#111118', eye: '#7dff5a', eyeW: '#1c1c26', mouth: '#ffd23f', feature: 'cuervo' },
+  robot: { skin: '#a8b0bc', skin2: '#8a929e', hair: '#6a727e', hair2: '#4e5662', shirt: '#9aa2ae', shirt2: '#7a828e', pants: '#6a727e', pants2: '#565e6a', shoes: '#3a424e', eye: '#ff3030', eyeW: '#ff9090', mouth: '#3a424e', feature: 'robot' },
+  momia: { skin: '#d8cfb0', skin2: '#b8ae8e', hair: '#d8cfb0', hair2: '#b8ae8e', shirt: '#cfc6a6', shirt2: '#aaa082', pants: '#c4ba9a', pants2: '#a49a7c', shoes: '#8a8064', eye: '#ffcc33', eyeW: '#1a1408', mouth: '#5a5040', feature: 'momia' },
+  yeti: { skin: '#a8d8f0', skin2: '#88b8d8', hair: '#f4f8ff', hair2: '#d8e4f4', shirt: '#f4f8ff', shirt2: '#d8e4f4', pants: '#e8f0fc', pants2: '#ccd8ec', shoes: '#b8c8e0', eye: '#1c2a4a', eyeW: '#ffffff', mouth: '#2a3a5a', feature: 'yeti' },
   arcoiris: { skin: '#f0d2b0', skin2: '#d8b690', hair: '#ff4fa3', hair2: '#d93686', shirt: '#ff3b3b', shirt2: '#ff9a1f', pants: '#2f7bff', pants2: '#7a3bff', shoes: '#18b85a', eye: '#1c1c1c', eyeW: '#ffffff', mouth: '#a06060', feature: 'rainbow' },
 };
 
@@ -120,6 +144,14 @@ function drawKikin(g, s, o) {
   if (f === 'hamster') {
     P('#eeeeee', 6, 8, 4, 2); P('#2f9e44', 7, 8, 2, 6); P('#237a34', 7, 8, 2, 1);
   }
+  if (f === 'luchador') { P('#ffd23f', 5, 3, 6, 1); P('#ffd23f', 7, 1, 2, 2); P('#ffffff', 6, 4); P('#ffffff', 9, 4); P('#ffd23f', 4, 13, 8, 2); }
+  if (f === 'vaquero') { P('#6a3e1e', 2, 0, 12, 1); P('#7a4a26', 4, -1, 8, 1); P('#8a5a2e', 5, 0, 6, 1); }
+  if (f === 'cactus') { P('#ff7ab8', 9, 0, 3, 2); P('#ffe14a', 10, 0); P('#d8f0c8', 5, 9); P('#d8f0c8', 9, 11); P('#d8f0c8', 6, 13); }
+  if (f === 'dinamita') { P('#ffd23f', 4, 0, 8, 2); P('#ffffff', 7, 0, 2, 1); P('#e8e8e8', 5, 6, 6, 2); P('#c43a2a', 12, 9, 2, 4); }
+  if (f === 'cuervo') { P('#ffd23f', 10, 4, 3, 2); P('#7dff5a', 7, 3); P('#5a3a8a', 4, 2, 8, 1); }
+  if (f === 'robot') { P('#ff3030', 5, 3, 7, 2); P('#ffffff', 6, 3, 1, 1); P('#6a727e', 7, -1, 1, 1); P('#ff3030', 7, 0, 1, 1); }
+  if (f === 'momia') { P('#a49a7c', 4, 2, 8, 1); P('#a49a7c', 4, 5, 8, 1); P('#aaa082', 4, 10, 8, 1); P('#aaa082', 4, 13, 8, 1); }
+  if (f === 'yeti') { P('#a8d8f0', 5, 3, 6, 4); P('#1c2a4a', 6, 4); P('#1c2a4a', 9, 4); P('#ffffff', 7, 6, 2, 1); }
   if (f === 'shine') { P('rgba(255,255,255,0.8)', 10, 1, 1, 2); P('rgba(255,255,255,0.6)', 10, 9, 1, 3); }
   // brazo de delante
   if (!o.noArms) { P(s.shirt, 12, 8 + ra, 2, 6); P(s.skin, 12, 14 + ra, 2, 2); }
@@ -377,11 +409,14 @@ const WORLD_INFO = {
   1: { name: 'Pradera Pixel', dark: 0 },
   2: { name: 'Cuevas Oscuras', dark: 0.86 },
   3: { name: 'Mansión de Verity', dark: 0.8 },
+  4: { name: 'Desierto Ardiente', dark: 0 },
+  5: { name: 'Picos Helados', dark: 0 },
+  6: { name: 'Arena Brawl', dark: 0 },
 };
 
-const T = { AIR: 0, GROUND: 1, ALT: 2, BREAK: 3, PLAT: 4, SPIKE: 5, SPIKE_D: 6, LAVA: 7, SLIME: 8, BONUS: 9, USED: 10, DOOR: 11, GLASS: 12, POWER: 13 };
-const SOLID = new Uint8Array(16);
-[T.GROUND, T.ALT, T.BREAK, T.SLIME, T.BONUS, T.USED, T.DOOR, T.GLASS, T.POWER].forEach((t) => { SOLID[t] = 1; });
+const T = { AIR: 0, GROUND: 1, ALT: 2, BREAK: 3, PLAT: 4, SPIKE: 5, SPIKE_D: 6, LAVA: 7, SLIME: 8, BONUS: 9, USED: 10, DOOR: 11, GLASS: 12, POWER: 13, ICE: 14, QSAND: 15, CACTUS: 16, BUSH: 17, PAD: 18 };
+const SOLID = new Uint8Array(32);
+[T.GROUND, T.ALT, T.BREAK, T.SLIME, T.BONUS, T.USED, T.DOOR, T.GLASS, T.POWER, T.ICE, T.CACTUS, T.PAD].forEach((t) => { SOLID[t] = 1; });
 
 const GLYPH_Q = ['.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..'];
 const GLYPH_E = ['..#..', '..#..', '..#..', '..#..', '..#..', '.....', '..#..'];
@@ -406,6 +441,27 @@ function tileAtlas(world) {
       stone: ['#5e5c66', '#54525c', '#6a6872', '#5e5c66', '#46444e'],
       plank: ['#6e5236', '#5e4428', '#7a5c3c'], plankDark: '#3e2a16',
     };
+  } else if (world === 4) {
+    P = {
+      dirt: ['#e0b870', '#d4a85e', '#e8c482', '#d9af66', '#c49248'],
+      grass: ['#f0d08a', '#e8c47a', '#f6dc9a'],
+      stone: ['#d8a860', '#c89850', '#e0b470', '#d0a058', '#b88840'],
+      plank: ['#a07040', '#8a5e34', '#b07c48'], plankDark: '#5a3a1a',
+    };
+  } else if (world === 5) {
+    P = {
+      dirt: ['#b8d4e8', '#a8c4dc', '#c8e0f0', '#b0cce2', '#98b4cc'],
+      grass: ['#ffffff', '#f0f6ff', '#e4eefa'],
+      stone: ['#8ec8f0', '#7ab8e4', '#a4d6f6', '#86c0ea', '#68a8d8'],
+      plank: ['#8a6a4a', '#7a5a3a', '#9a7a5a'], plankDark: '#4a3420',
+    };
+  } else if (world === 6) {
+    P = {
+      dirt: ['#d9a066', '#cc9258', '#e2ac72', '#d39a60', '#b8804a'],
+      grass: ['#e8b878', '#dcac6c', '#f0c488'],
+      stone: ['#4aa8d8', '#3c98c8', '#5ab8e8', '#44a0d0', '#2c7ca8'],
+      plank: ['#c08040', '#a86c34', '#d08c48'], plankDark: '#5a3418',
+    };
   } else {
     P = {
       dirt: ['#3c2a2e', '#34242a', '#46323a', '#3c2a2e', '#2c1e22'],
@@ -428,6 +484,8 @@ function tileAtlas(world) {
       } else {
         speckle(g, 0, 0, 16, 16, P.dirt, v + 1);
         for (let i = 0; i < 3; i++) px(g, P.dirt[4], Math.floor(hash2(v, i) * 14), Math.floor(hash2(i, v + 5) * 14), 2, 1);
+        if (world === 6) { px(g, 'rgba(90,50,20,0.35)', 0, 7, 16, 1); px(g, 'rgba(90,50,20,0.35)', 7, 0, 1, 16); px(g, 'rgba(255,255,255,0.12)', 0, 0, 16, 1); }
+        if (world === 5) { px(g, 'rgba(255,255,255,0.35)', 2 + v * 3, 3, 4, 1); px(g, 'rgba(255,255,255,0.25)', 9, 10 - v, 3, 1); }
       }
     });
     tile('gt' + v, (g) => {
@@ -443,7 +501,24 @@ function tileAtlas(world) {
           const d = 3 + Math.floor(hash2(x, v + 40) * 3);
           for (let y = 0; y < d; y++) px(g, P.grass[Math.floor(hash2(x + 3, y + v * 7) * P.grass.length)], x, y);
         }
-        px(g, world === 1 ? '#8fe86a' : '#8a86a0', 0, 0, 16, 1);
+        px(g, { 1: '#8fe86a', 2: '#8a86a0', 4: '#fff0b8', 5: '#ffffff', 6: '#f8d498' }[world] || '#8a86a0', 0, 0, 16, 1);
+      }
+    });
+    // cara de arriba de un bloque de suelo (para el 2.5D)
+    tile('top' + v, (g) => {
+      if (world === 3) {
+        speckle(g, 0, 0, 16, 16, P.grass, v + 60);
+        for (let x = 0; x < 16; x += 4) px(g, '#2a160e', x, 0, 1, 16);
+        px(g, 'rgba(255,255,255,0.08)', 0, 0, 16, 1);
+      } else if (world === 6) {
+        speckle(g, 0, 0, 16, 16, P.grass, v + 61);
+        px(g, 'rgba(120,70,30,0.35)', 0, 0, 16, 1); px(g, 'rgba(120,70,30,0.35)', 0, 0, 1, 16);
+        if ((v & 1) === 0) px(g, 'rgba(255,255,255,0.10)', 1, 1, 15, 15);
+      } else {
+        speckle(g, 0, 0, 16, 16, P.grass, v + 62);
+        if (world === 1) { for (let i = 0; i < 4; i++) px(g, '#3e8a2a', Math.floor(hash2(i, v + 9) * 15), Math.floor(hash2(v + 3, i) * 15), 1, 2); }
+        if (world === 4) { for (let i = 0; i < 3; i++) px(g, 'rgba(160,110,50,0.4)', 0, 3 + i * 5 + v, 16, 1); }
+        if (world === 5) { px(g, 'rgba(180,210,240,0.6)', 3 + v * 2, 5, 3, 1); px(g, 'rgba(180,210,240,0.6)', 10, 11, 2, 1); }
       }
     });
   }
@@ -455,12 +530,23 @@ function tileAtlas(world) {
         px(g, '#2e2c34', 0, 0, 16, 16);
         const rocks = [[1, 1, 6, 5], [8, 0, 7, 6], [0, 7, 5, 8], [6, 7, 9, 4], [6, 12, 9, 4]];
         rocks.forEach((r, i) => { speckle(g, r[0], r[1], r[2], r[3], P.stone, v * 5 + i); px(g, '#7a7884', r[0], r[1], r[2], 1); });
+      } else if (world === 6) {
+        speckle(g, 0, 0, 16, 16, P.stone, v + 31);
+        px(g, '#9ee0ff', 0, 0, 16, 2); px(g, '#9ee0ff', 0, 0, 2, 16);
+        px(g, '#1e5a80', 0, 14, 16, 2); px(g, '#1e5a80', 14, 0, 2, 16);
+        px(g, 'rgba(255,255,255,0.3)', 4, 4, 3, 3);
+      } else if (world === 5) {
+        speckle(g, 0, 0, 16, 16, P.stone, v + 41);
+        px(g, '#d8f0ff', 0, 0, 16, 1); px(g, '#d8f0ff', 0, 8, 16, 1); px(g, '#d8f0ff', 8 * v, 1, 1, 7); px(g, '#d8f0ff', 4 + 8 * (1 - v), 9, 1, 7);
+        px(g, 'rgba(255,255,255,0.6)', 3, 3, 2, 1); px(g, 'rgba(255,255,255,0.6)', 10, 11, 3, 1);
       } else {
-        px(g, '#2a2630', 0, 0, 16, 16);
+        const mortar = world === 4 ? '#a07840' : '#2a2630';
+        px(g, mortar, 0, 0, 16, 16);
         for (let r = 0; r < 2; r++) {
           const off = r % 2 ? 4 : 0;
           for (let b = -1; b < 2; b++) speckle(g, b * 8 + off + 1, r * 8 + 1, 7, 7, P.stone, v * 9 + r * 2 + b);
         }
+        if (world === 4) { px(g, 'rgba(255,240,200,0.35)', 1, 1, 14, 1); px(g, 'rgba(255,240,200,0.35)', 1, 9, 14, 1); }
       }
     });
   }
@@ -530,6 +616,39 @@ function tileAtlas(world) {
     px(g, '#555555', 1, 3, 14, 2); px(g, '#555555', 1, 11, 14, 2);
     px(g, '#ffd23f', 6, 6, 4, 4); px(g, '#3a2210', 7, 7, 2, 2);
   });
+  tile('ice', (g) => {
+    px(g, '#9fe0ff', 0, 0, 16, 16); speckle(g, 1, 1, 14, 14, ['#b8ecff', '#a8e4ff', '#c8f2ff', '#aee8ff'], 5);
+    for (let i = 0; i < 6; i++) px(g, '#ffffff', 3 + i, 9 - i, 1, 1);
+    for (let i = 0; i < 4; i++) px(g, '#ffffff', 9 + i, 13 - i, 1, 1);
+    px(g, '#6ab8e0', 0, 15, 16, 1); px(g, '#e8fbff', 0, 0, 16, 1);
+  });
+  tile('qsand', (g) => {
+    speckle(g, 0, 0, 16, 16, ['#c49a58', '#b88e4e', '#cfa664', '#ae844a'], 13);
+    for (let x = 0; x < 16; x++) { const y = 4 + Math.round(Math.sin(x * 0.8) * 1.5); px(g, '#9a7440', x, y); px(g, '#9a7440', x, y + 7); }
+  });
+  tile('cactus', (g) => {
+    px(g, '#2f7a2a', 0, 0, 16, 16); px(g, '#46a83a', 2, 0, 12, 16); px(g, '#5cc24c', 4, 0, 3, 16); px(g, '#3a9030', 9, 0, 2, 16);
+    for (let y = 1; y < 16; y += 4) { px(g, '#f4f0d0', 1, y, 1, 1); px(g, '#f4f0d0', 14, y + 2, 1, 1); px(g, '#f4f0d0', 7, y + 1, 1, 1); }
+  });
+  tile('bush', (g) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const h = hash2(x * 3 + 1, y * 5 + 2);
+      if (h < 0.12) continue;
+      px(g, h < 0.4 ? '#2f9a3a' : h < 0.75 ? '#3fb84a' : '#5cd466', x, y);
+    }
+    px(g, '#7ae880', 3, 2, 2, 1); px(g, '#7ae880', 10, 6, 2, 1); px(g, '#7ae880', 6, 11, 2, 1);
+  });
+  tile('pad', (g) => {
+    px(g, '#2a2f3a', 0, 0, 16, 16); px(g, '#4a5262', 1, 1, 14, 14); px(g, '#ffd23f', 0, 0, 16, 2);
+    const arrow = ['.......##.......', '......####......', '.....######.....', '....########....', '......####......', '......####......'];
+    drawMap(g, arrow, { '#': '#ffe680' }, 0, 5);
+    px(g, '#1a1e26', 0, 14, 16, 2);
+  });
+  tile('crate', (g) => {
+    px(g, '#5a3418', 0, 0, 16, 16); speckle(g, 1, 1, 14, 14, ['#b07a3e', '#a06c34', '#bc8648'], 21);
+    px(g, '#7a4a22', 1, 7, 14, 2); px(g, '#7a4a22', 7, 1, 2, 14);
+    px(g, '#3fdc5a', 5, 5, 6, 6); px(g, '#9affa8', 6, 6, 2, 2); px(g, '#1f8a34', 5, 10, 6, 1);
+  });
   tile('glass', (g) => {
     px(g, '#d8f0ff', 0, 0, 16, 16); px(g, 'rgba(120,180,220,0.5)', 1, 1, 14, 14);
     px(g, '#ffffff', 3, 3, 1, 4); px(g, '#ffffff', 4, 2, 2, 1);
@@ -562,7 +681,11 @@ const _bg = {};
 function bgLayers(world) {
   if (_bg[world]) return _bg[world];
   const L = {};
-  const W = 512, H = VH;
+  const W = 512, H = 256;
+  if (world >= 4) {
+    _bg[world] = bgLayersExtra(world, W, H);
+    return _bg[world];
+  }
   if (world === 1) {
     let [c, g] = mkCanvas(1024, 120);
     for (let i = 0; i < 9; i++) {

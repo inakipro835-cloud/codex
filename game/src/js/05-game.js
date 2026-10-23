@@ -1,4 +1,7 @@
-// Motor del juego: carga de niveles, reglas, cámara y dibujo.
+// Motor del juego: carga de niveles, reglas, combate y cámara.
+
+const SUPER_KIND = { blaster: 'bullet', escopeta: 'pellet', rayo: 'ray', bomba: 'bomb', dagas: 'dagger', puno: null };
+const SUPER_COLOR = { blaster: '#ffe14a', escopeta: '#ff9a2e', rayo: '#5ae0ff', bomba: '#ff5a3a', dagas: '#7dff5a', puno: '#ffffff' };
 
 const Game = {
   state: 'boot',  // boot | menu | play | pause | popup | done
@@ -11,7 +14,9 @@ const Game = {
   abil: new Set(), keys: 0, checkpoint: null, run: null,
   boss: null, bossTrigger: null, bossDone: false, arena: null,
   bannerObj: null, nearSign: null, bumps: {}, powerBlocks: [], powerIdx: 0,
-  endless: null, spawnIdx: 0, demo: null, skin: 'clasico', flashT: 0, peekT: 400, thunderT: 600, doorMsgT: 0,
+  endless: null, spawnIdx: 0, demo: null, skin: 'clasico', attack: 'blaster', flashT: 0, superFlash: 0,
+  peekT: 400, thunderT: 600, doorMsgT: 0,
+  mods: new Set(), wind: 0, windT: 0, windDir: -1, gas: null, gemGoal: 0, portalOpen: true,
   buf: null, bctx: null, light: null, lctx: null,
 
   has(a) { return this.abil.has(a); },
@@ -46,10 +51,16 @@ const Game = {
     this.texts = []; this.ghosts = []; this.peeks = []; this.flags = []; this.signs = []; this.exits = [];
     this.keys = 0; this.boss = null; this.bossTrigger = null; this.bossDone = false; this.arena = null;
     this.bannerObj = null; this.bumps = {}; this.powerBlocks = []; this.powerIdx = 0; this.nearSign = null;
-    this.peekT = 400; this.thunderT = irand(500, 900); this.flashT = 0; this.doorMsgT = 0;
-    this.run = { subs: 0, diamonds: [false, false, false], deaths: 0, damage: 0, frames: 0, kills: 0 };
+    this.peekT = 400; this.thunderT = irand(500, 900); this.flashT = 0; this.superFlash = 0; this.doorMsgT = 0;
+    this.run = { subs: 0, diamonds: [false, false, false], deaths: 0, damage: 0, frames: 0, kills: 0, gems: 0 };
     this.abil = new Set([...(L.def.abil || []), ...Save.data.abilities]);
     this.skin = Save.data.skin;
+    const sk = SKINS.find((s) => s.id === this.skin) || SKINS[0];
+    this.attack = sk.attack || 'blaster';
+    this.mods = new Set(L.def.mods || []);
+    this.wind = 0; this.windT = 0; this.windDir = -1;
+    this.gemGoal = this.mods.has('gemas') ? L.def.gemGoal || 10 : 0;
+    this.portalOpen = !this.gemGoal;
     this.diamondIdx = 0;
     this.player = null;
     for (const s of L.spawns) this.spawn(s);
@@ -57,16 +68,21 @@ const Game = {
     for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (L.get(x, y) === T.POWER) this.powerBlocks.push([x, y]);
     this.torches = L.decor.filter((d) => d.kind === 'torch');
     this.checkpoint = { x: this.player.x, y: this.player.y };
+    this.gas = this.mods.has('gas') ? { x: this.player.x - 280, speed: 0.62, hurtT: 0, name: L.def.gasName || 'GAS' } : null;
+    L.onChange = (x, y) => { if (R3D.active) R3D.dirty(x, y); };
     this.updateCamera(true);
+    if (R3D.active) R3D.setLevel(L);
   },
 
   spawn(s) {
     const cx = s.x * TILE + 8, cy = s.y * TILE + 8, by = (s.y + 1) * TILE;
     const it = (kind, extra) => this.items.push(new Item(kind, cx, cy, extra));
+    const en = (E) => this.enemies.push(new E(cx, by));
     switch (s.ch) {
       case 'P': this.player = new Player(cx - 5, by - 22); break;
       case 'o': it('sub'); break;
       case 'O': it('bigsub'); break;
+      case 'e': it('gem'); break;
       case 'D': {
         const idx = this.diamondIdx++;
         const info = Save.data.levels[this.def.id];
@@ -82,13 +98,25 @@ const Game = {
       case 'M': this.plats.push(new Platform('h', cx, by, this.plats.length)); break;
       case 'N': this.plats.push(new Platform('v', cx, by, this.plats.length)); break;
       case 'F': this.plats.push(new Platform('fall', cx, by, this.plats.length)); break;
-      case 'z': this.enemies.push(new Zombie(cx, by)); break;
-      case 'x': this.enemies.push(new Exploton(cx, by)); break;
-      case 'b': this.enemies.push(new Bat(cx, by)); break;
-      case 's': this.enemies.push(new Spider(cx, by)); break;
-      case 'k': this.enemies.push(new Skeleton(cx, by)); break;
-      case 'g': this.enemies.push(new Gelatina(cx, by)); break;
-      case 'V': this.enemies.push(new Verity(cx, by)); break;
+      case 'z': en(Zombie); break;
+      case 'x': en(Exploton); break;
+      case 'b': en(Bat); break;
+      case 's': en(Spider); break;
+      case 'k': en(Skeleton); break;
+      case 'g': en(Gelatina); break;
+      case 'V': en(Verity); break;
+      case 'h': en(Fantasma); break;
+      case 'm': en(Momia); break;
+      case 'c': en(Escorpion); break;
+      case 'u': en(Buitre); break;
+      case 'n': en(Muneco); break;
+      case 'p': en(Pinguino); break;
+      case 'y': en(YetiMini); break;
+      case 'r': en(Robot); break;
+      case 't': en(Torreta); break;
+      case 'd': en(Dron); break;
+      case 'Z': this.enemies.push(new Carambano(cx, by)); break;
+      case 'X': en(Caja); break;
       case 'W': this.bossTrigger = { x: cx, y: by }; break;
       default: break;
     }
@@ -104,15 +132,17 @@ const Game = {
   respawn() {
     if (this.mode === 'endless') { this.endlessOver(); return; }
     const p = this.player, c = this.checkpoint;
-    Object.assign(p, { dead: false, x: c.x, y: c.y, vx: 0, vy: 0, hp: p.maxHp, invuln: 90, power: null, shield: false, pounding: false, dashT: 0, riding: null, facing: 1, wallLock: 0 });
+    Object.assign(p, { dead: false, x: c.x, y: c.y, vx: 0, vy: 0, hp: p.maxHp, invuln: 90, power: null, shield: false, pounding: false, dashT: 0, riding: null, facing: 1, wallLock: 0, ammo: 3 });
     for (const e of this.enemies) if (e.isVerity) e.reset();
     this.projs = [];
     if (this.boss) {
       for (const [x, y] of this.def.boss.gate) this.level.set(x, y, T.AIR);
       this.boss = null; this.arena = null;
+      this.enemies = this.enemies.filter((e) => e.kind !== 'carambano' || e.state === 'hang');
       this.resetPowerBlocks();
       Sound.music(this.def.music);
     }
+    if (this.gas) this.gas.x = Math.min(this.gas.x, c.x - 240);
     this.updateCamera(true);
   },
 
@@ -122,12 +152,35 @@ const Game = {
     this.floatText(x, y - 6, '+' + n, '#ffffff');
   },
 
+  addSuper(v) {
+    const p = this.player;
+    if (!p || p.superCharge >= 1) return;
+    p.superCharge = Math.min(1, p.superCharge + v);
+    if (p.superCharge >= 1) { Sound.play('superReady'); this.floatText(p.cx, p.y - 14, '¡SÚPER LISTO!', '#ffe14a'); }
+  },
+
   collect(it) {
     it.taken = true;
     const p = this.player, cx = it.x + it.w / 2, cy = it.y + it.h / 2;
     switch (it.kind) {
       case 'sub': this.addSubs(1, cx, cy); Sound.play('coin'); this.burst(cx, cy, 5, '#ff4040', 1); break;
       case 'bigsub': this.addSubs(5, cx, cy); Sound.play('bigcoin'); this.burst(cx, cy, 10, '#ffc62e', 1.5); break;
+      case 'gem':
+        Save.addGems(1); this.run.gems++;
+        Sound.play('gem'); this.burst(cx, cy, 10, '#c77dff', 1.6);
+        this.floatText(cx, cy - 6, this.gemGoal ? this.run.gems + '/' + this.gemGoal : '+1 gema', '#e0b0ff');
+        this.addSuper(0.05);
+        if (this.gemGoal && !this.portalOpen && this.run.gems >= this.gemGoal) {
+          this.portalOpen = true;
+          Sound.play('orb'); this.banner('¡PORTAL ABIERTO!', '¡Ya tienes las ' + this.gemGoal + ' gemas!', 140, '#c77dff');
+        }
+        break;
+      case 'cube':
+        p.cubes++; p.maxHp = Math.min(6, p.maxHp + 1); p.hp = Math.min(p.maxHp, p.hp + 1);
+        Sound.play('cube'); this.burst(cx, cy, 16, '#3fdc5a', 2);
+        this.banner('¡CUBO DE PODER!', '+1 vida y más daño (' + p.cubes + ')', 90, '#5ee06a');
+        if (p.cubes >= 3) Ach.unlock('cubos3');
+        break;
       case 'diamond':
         this.run.diamonds[it.idx] = true;
         Sound.play('diamond'); this.burst(cx, cy, 16, '#4ee6e6', 2);
@@ -148,7 +201,7 @@ const Game = {
     if (type === 'shield') p.shield = true;
     else p.power = { type, time: info.time, max: info.time };
     Sound.play('power');
-    this.banner(info.name.toUpperCase(), type === 'laser' ? 'Pulsa LÁSER para disparar' : type === 'magnet' ? 'Atrae los subs' : type === 'shield' ? 'Te protege de un golpe' : '¡Más rápido!', 110, info.color);
+    this.banner(info.name.toUpperCase(), type === 'laser' ? 'Tus disparos atraviesan y hacen más daño' : type === 'magnet' ? 'Atrae los subs y las gemas' : type === 'shield' ? 'Te protege de un golpe' : '¡Más rápido!', 110, info.color);
     this.burst(p.cx, p.cy, 14, info.color, 2);
   },
 
@@ -159,6 +212,72 @@ const Game = {
     Sound.play('orb'); this.shake(4);
     this.burst(this.player.cx, this.player.cy, 24, ABILITY_INFO[a].color, 3);
     UI.abilityPopup(a);
+  },
+
+  // ---------- Combate ----------
+  playerAttack(p) {
+    const type = this.attack, f = p.facing;
+    const laser = p.power && p.power.type === 'laser';
+    const dmg = 1 + Math.floor(p.cubes / 2) + (laser ? 1 : 0);
+    const x = f > 0 ? p.x + p.w - 2 : p.x - 6, y = p.y + 8;
+    const shoot = (kind, vx, vy, extra) => this.projs.push(new Proj(kind, x, y, vx, vy, 'player', Object.assign({ dmg, pierce: laser }, extra)));
+    switch (type) {
+      case 'escopeta':
+        for (const a of [-0.24, 0, 0.24]) shoot('pellet', f * 5.6 * Math.cos(a), 5.6 * Math.sin(a));
+        Sound.play('pellet'); break;
+      case 'rayo': shoot('ray', f * 8, 0, { pierce: true }); Sound.play('ray'); break;
+      case 'bomba': shoot('bomb', f * 3.2 + p.vx * 0.4, -4.2, { grav: 0.25, boom: 30 }); Sound.play('throw'); break;
+      case 'puno':
+        shoot('punch', 0, 0, { follow: true, pierce: true, dmg: dmg + 1 });
+        if (p.onGround) p.vx += f * 1.4;
+        Sound.play('punch'); break;
+      case 'dagas':
+        for (const a of [-0.13, 0, 0.13]) shoot('dagger', f * 7 * Math.cos(a), 7 * Math.sin(a));
+        Sound.play('dagger'); break;
+      default: shoot('bullet', f * 6.5, 0); Sound.play('shot');
+    }
+    p.shootAnim = 10;
+  },
+
+  superAttack(p) {
+    const color = SUPER_COLOR[this.attack] || '#ffe14a';
+    Sound.play('super'); this.shake(12); vibrate(160);
+    Save.data.stats.supers++;
+    p.invuln = Math.max(p.invuln, 50);
+    this.superFlash = 18;
+    this.ring(p.cx, p.y + p.h, color, 130); this.ring(p.cx, p.y + p.h, '#ffffff', 80);
+    this.burst(p.cx, p.cy, 40, color, 4);
+    const radius = this.attack === 'puno' ? 170 : 130;
+    for (const e of this.enemies) if (e.alive && Math.hypot(e.cx - p.cx, e.cy - p.cy) < radius) this.hitEnemy(e, 4, 'super');
+    if (this.boss && Math.abs(this.boss.cx - p.cx) < radius + 40) this.boss.hit(8, 'super');
+    const kind = SUPER_KIND[this.attack];
+    if (kind) {
+      const n = kind === 'bomb' ? 6 : 12;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        this.projs.push(new Proj(kind, p.cx - 3, p.cy - 2, Math.cos(a) * 5.5, Math.sin(a) * 5.5, 'player', { dmg: 2, pierce: kind !== 'bomb', life: 34, grav: kind === 'bomb' ? 0.12 : 0, boom: 26 }));
+      }
+    }
+    this.breakRect(p.cx - 40, p.cy - 40, 80, 80);
+    this.banner('¡SÚPER!', ATTACKS[this.attack].name, 60, color);
+    Ach.check();
+  },
+
+  hitEnemy(e, dmg, how) {
+    if (!e.alive) return;
+    if (e.isVerity) { e.hitBy(how === 'stomp' ? 'stomp' : 'laser'); this.addSuper(0.05); return; }
+    if (e.intangible && e.intangible()) return;
+    if ((how === 'dash' || how === 'stomp') && e.hitCD > 0) return;
+    if (how === 'dash' || how === 'stomp') e.hitCD = 14;
+    e.hp -= dmg; e.flash = 10; e.hpShow = 150;
+    if (!e.flyer && !e.harmless && e.kind !== 'torreta') e.vx += sign(e.cx - this.player.cx) * 1.2;
+    if (!e.noStats) this.addSuper(0.06 * dmg);
+    this.floatText(e.cx + rand(-4, 4), e.y - 2, '-' + dmg, dmg >= 3 ? '#ffd23f' : '#ffffff');
+    if (e.hp <= 0) {
+      e.kill(how);
+      if (!e.noStats) this.addSuper(0.08);
+      if (this.player.hidden && !e.noStats) { Save.data.stats.bushKills++; Ach.unlock('arbusto'); }
+    } else Sound.play('bump');
   },
 
   bumpTile(tx, ty) {
@@ -180,7 +299,7 @@ const Game = {
       Sound.play('bump');
     }
     for (const e of this.enemies) {
-      if (e.alive && !e.isVerity && e.onGround && Math.abs(e.cx - (tx * TILE + 8)) < 14 && Math.abs(e.y + e.h - ty * TILE) < 2) e.kill('bump');
+      if (e.alive && !e.isVerity && e.onGround && Math.abs(e.cx - (tx * TILE + 8)) < 14 && Math.abs(e.y + e.h - ty * TILE) < 2) this.hitEnemy(e, 3, 'bump');
     }
   },
 
@@ -235,6 +354,14 @@ const Game = {
     Sound.play('door'); this.shake(3);
   },
 
+  touchesTile(e, type) {
+    const L = this.level;
+    const x0 = Math.floor((e.x - 1) / TILE), x1 = Math.floor((e.x + e.w + 1) / TILE);
+    const y0 = Math.floor((e.y - 1) / TILE), y1 = Math.floor((e.y + e.h + 1) / TILE);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (L.get(tx, ty) === type) return true;
+    return false;
+  },
+
   hazardAt(e) {
     const L = this.level;
     let res = null;
@@ -256,16 +383,20 @@ const Game = {
     return res;
   },
 
-  explosion(x, y, r) {
-    Sound.play('explode'); this.shake(9); vibrate(120);
+  explosion(x, y, r, owner, dmg) {
+    Sound.play('explode'); this.shake(owner === 'player' ? 5 : 9); vibrate(100);
     for (let i = 0; i < 26; i++) {
       const a = Math.random() * Math.PI * 2, s = rand(0.5, 3.2);
       this.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, life: irand(20, 40), max: 40, c: choice(['#ffd24a', '#ff8a1a', '#ff5a1a', '#777777', '#ffffff']), s: choice([2, 3, 4]), g: 0.05 });
     }
     this.ring(x, y, '#ffb040', r);
     const p = this.player;
-    if (!p.dead && Math.hypot(p.cx - x, p.cy - y) < r) p.hurt(x);
-    for (const e of this.enemies) if (e.alive && !e.isVerity && Math.hypot(e.cx - x, e.cy - y) < r) e.kill('boom');
+    if (owner !== 'player' && !p.dead && Math.hypot(p.cx - x, p.cy - y) < r) p.hurt(x);
+    for (const e of this.enemies) if (e.alive && !e.isVerity && Math.hypot(e.cx - x, e.cy - y) < r) this.hitEnemy(e, dmg || 3, 'boom');
+    if (owner === 'player' && this.boss) {
+      const B = this.boss;
+      if (Math.abs(B.cx - x) < r + B.w / 2 && Math.abs(B.y + B.h / 2 - y) < r + B.h / 2) B.hit(dmg || 2, 'shot');
+    }
     const R = Math.ceil(r / TILE);
     const cx = Math.floor(x / TILE), cy = Math.floor(y / TILE);
     for (let ty = cy - R; ty <= cy + R; ty++) for (let tx = cx - R; tx <= cx + R; tx++) {
@@ -278,9 +409,7 @@ const Game = {
     this.dust(x - 8, y); this.dust(x + 8, y);
     for (const e of this.enemies) {
       if (!e.alive) continue;
-      if (Math.abs(e.cx - x) < 48 && Math.abs(e.y + e.h - y) < 10) {
-        if (e.isVerity) e.hitBy('stomp'); else e.kill('stomp');
-      }
+      if (Math.abs(e.cx - x) < 48 && Math.abs(e.y + e.h - y) < 10) this.hitEnemy(e, 2, 'stomp');
     }
   },
 
@@ -300,17 +429,10 @@ const Game = {
   },
   spark(x, y, c) { this.parts.push({ x, y, vx: 0, vy: -0.3, life: 14, max: 14, c, s: 1, g: 0 }); },
   ring(x, y, c, r) { this.rings.push({ x, y, c, r: 2, max: r || 18, t: 0 }); },
-  ghost(p) { this.ghosts.push({ x: p.x - 3, y: p.y - 2, img: skinFrames(this.skin)[p.pose()], flip: p.facing < 0, life: 12 }); },
+  ghost(p) { this.ghosts.push({ x: p.x - 3, y: p.y - 2, img: skinFrames(this.skin)[p.pose()], flip: p.facing < 0, life: 12, cx: p.cx, by: p.y + p.h, facing: p.facing }); },
   floatText(x, y, text, color) { this.texts.push({ x, y, text, color, life: 55 }); },
   shake(m) { if (!Save.data.settings.shake) return; this.shakeMag = Math.max(this.shakeMag, m); this.shakeT = 14; },
   banner(title, sub, time, color) { this.bannerObj = { title, sub: sub || '', t: 0, max: time || 120, color: color || '#ffffff' }; },
-  drawStars(ctx, x, y, t) {
-    for (let i = 0; i < 3; i++) {
-      const a = t * 0.12 + i * 2.09;
-      ctx.fillStyle = i === 1 ? '#ffffff' : '#ffe14a';
-      ctx.fillRect(Math.round(x + Math.cos(a) * 8) - 1, Math.round(y + Math.sin(a) * 3) - 1, 2, 2);
-    }
-  },
 
   // ---------- Fin de nivel ----------
   finishLevel() {
@@ -332,24 +454,33 @@ const Game = {
     const record = !info.best || t < info.best;
     if (record) info.best = t;
     Save.data.stats.playFrames += t;
+    let trophies = (first ? 10 : 1) + newDiamonds * 3 + (def.boss && first ? 20 : 0);
+    Save.data.trophies += trophies;
+    const drops = [];
+    if (first) drops.push(def.boss ? 2 : 0);
+    if (newDiamonds === 3 || (first && this.run.damage === 0)) drops.push(1);
+    drops.forEach((r) => Save.addDrop(r));
     if (def.id === '1-1') Ach.unlock('primer');
     if (def.id === '1-3') Ach.unlock('mundo1');
     if (def.id === '2-3') Ach.unlock('mundo2');
+    if (def.id === '4-3') Ach.unlock('mundo4');
     if (this.run.damage === 0) Ach.unlock('nodmg');
     if (def.speedGoal && t < def.speedGoal) Ach.unlock('speed');
     Ach.check();
     Save.save();
-    const result = { def, run: this.run, info, first, record: record && !first, newDiamonds, time: t };
-    if (def.boss) UI.showEnding(result); else UI.showComplete(result);
+    const result = { def, run: this.run, info, first, record: record && !first, newDiamonds, time: t, trophies, drops };
+    if (def.final) UI.showEnding(result); else UI.showComplete(result);
   },
 
   startBoss() {
     const b = this.def.boss;
     for (const [x, y] of b.gate) { this.level.set(x, y, T.ALT); this.burst(x * TILE + 8, y * TILE + 8, 10, '#aaaaaa', 2); }
-    this.boss = new Boss({ x0: b.x0, x1: b.x1, floorY: this.bossTrigger.y });
+    const B = BOSS_TYPES[b.type || 'verity'];
+    this.boss = new B({ x0: b.x0, x1: b.x1, floorY: this.bossTrigger.y });
     this.arena = { x0: b.x0 * TILE, x1: b.x1 * TILE };
     Sound.music('boss'); Sound.play('door'); this.shake(6);
-    this.banner('VERITY GIGANTE', '¡Salta sobre ella cuando quede mareada!', 180, '#ffe14a');
+    const tips = { verity: '¡Salta sobre ella cuando quede mareada!', yeti: '¡Dispárale y esquiva sus bolas de nieve!', robot: '¡Salta su láser y destruye sus cohetes!' };
+    this.banner(this.boss.name, tips[this.boss.type] || '', 180, '#ffe14a');
   },
 
   bossDefeated() {
@@ -358,10 +489,11 @@ const Game = {
     this.boss = null;
     this.exits.push({ x: (b.x0 + b.x1) / 2 - 13, y: b.floor - 40, w: 26, h: 40, t: 0 });
     for (const pr of this.projs) pr.dead = true;
+    for (const e of this.enemies) if (e.alive && (e.kind === 'dron' || e.kind === 'carambano')) { e.alive = false; e.gone = true; this.burst(e.cx, e.cy, 8, '#ffffff', 2); }
     Sound.music('menu');
-    this.banner('¡VERITY DERROTADA!', '¡Entra al portal!', 220, '#ffe14a');
+    this.banner('¡' + b.name + ' DERROTADO!', '¡Entra al portal!', 220, '#ffe14a');
     Save.data.stats.bossWins++;
-    Ach.unlock('verity');
+    Ach.unlock({ verity: 'verity', yeti: 'yeti', robot: 'campeon' }[b.type] || 'verity');
     Save.save();
   },
 
@@ -371,9 +503,14 @@ const Game = {
     const newBest = E.dist > Save.data.endlessBest;
     if (newBest) Save.data.endlessBest = E.dist;
     Save.data.stats.playFrames += this.run.frames;
+    const trophies = Math.min(30, Math.floor(E.dist / 100));
+    Save.data.trophies += trophies;
+    const drops = [];
+    if (E.dist >= 500) drops.push(E.dist >= 1500 ? 2 : E.dist >= 1000 ? 1 : 0);
+    drops.forEach((r) => Save.addDrop(r));
     Ach.check();
     Save.save();
-    UI.showEndlessOver({ dist: E.dist, subs: this.run.subs, best: Save.data.endlessBest, newBest, caught: E.caught });
+    UI.showEndlessOver({ dist: E.dist, subs: this.run.subs, best: Save.data.endlessBest, newBest, caught: E.caught, trophies, drops });
   },
 
   // ---------- Bucle ----------
@@ -382,49 +519,17 @@ const Game = {
     if (this.state === 'menu' && this.demo) { this.demo.x += 0.45; return; }
     if (this.state !== 'play') return;
     if (Input.pressed('pause')) { UI.pause(); return; }
-    const p = this.player, L = this.level;
+    const p = this.player;
     if (!p.exiting && !p.dead) this.run.frames++;
 
+    this.updateMods();
     for (const q of this.plats) q.update();
     if (p.riding && p.riding.active && !p.dead) { p.x += p.riding.dx; p.y += p.riding.dy; }
     p.update();
     if (this.state !== 'play') return;
 
-    for (const e of this.enemies) {
-      if (!e.alive) { if (e.dying > 0) e.dying--; continue; }
-      e.update();
-      if (!e.alive || p.dead || p.exiting || !overlap(p, e)) continue;
-      if (e.isVerity) {
-        if (!e.harmful || p.dashT > 0) continue;
-        if (p.vy > 0 && p.prevY + p.h <= e.y + 8) { e.hitBy('stomp'); p.vy = -7; p.noCut = true; continue; }
-        p.hurt(e.cx);
-        continue;
-      }
-      if (p.dashT > 0) { e.kill('dash'); continue; }
-      const stomp = p.pounding || (p.vy > 0 && p.prevY + p.h <= e.y + 6);
-      if (stomp && e.stompable) {
-        e.kill('stomp');
-        p.vy = Input.down('jump') ? -8.4 : -6.2; p.noCut = true; p.pounding = false;
-        p.combo++;
-        if (p.combo > 1) { this.addSubs(p.combo, e.cx, e.y - 6); this.floatText(e.cx, e.y - 16, 'COMBO x' + p.combo, '#ffd23f'); }
-      } else if (p.invuln === 0) {
-        p.hurt(e.cx);
-      }
-    }
-    this.enemies = this.enemies.filter((e) => e.alive || e.dying > 0 || (e.isVerity && !e.gone));
-
-    if (this.boss) {
-      const B = this.boss;
-      B.update();
-      if (this.boss && !p.dead && !p.exiting) {
-        const hb = B.hitbox();
-        if (B.state !== 'hide' && B.state !== 'dead' && B.state !== 'intro' && overlap(p, hb)) {
-          if (B.vulnerable()) {
-            if (p.pounding || (p.vy > 0 && p.prevY + p.h <= hb.y + 12)) { B.damage(); p.vy = -8; p.noCut = true; p.pounding = false; }
-          } else if (B.harmful() && p.dashT === 0) p.hurt(B.x + B.w / 2);
-        }
-      }
-    }
+    this.updateEnemies();
+    this.updateBoss();
     if (this.bossTrigger && !this.boss && !this.bossDone && !p.dead && p.x > this.bossTrigger.x + 8) this.startBoss();
 
     for (const pr of this.projs) pr.update();
@@ -434,7 +539,7 @@ const Game = {
       it.update();
       if (!it.taken && it.kind !== 'pop' && it.rise <= 0 && !p.dead && !p.exiting && overlap(p, it)) this.collect(it);
     }
-    this.items = this.items.filter((it) => !it.taken || it.kind === 'pop' && it.t <= 28);
+    this.items = this.items.filter((it) => !it.taken || (it.kind === 'pop' && it.t <= 28));
 
     for (const f of this.flags) {
       f.t++;
@@ -452,6 +557,10 @@ const Game = {
     for (const ex of this.exits) {
       ex.t++;
       if (!p.exiting && !p.dead && overlap(p, { x: ex.x + 6, y: ex.y + 8, w: 14, h: 32 })) {
+        if (!this.portalOpen) {
+          if (this.doorMsgT <= 0) { this.floatText(p.cx, p.y - 8, 'Faltan ' + (this.gemGoal - this.run.gems) + ' gemas', '#e0b0ff'); this.doorMsgT = 90; Sound.play('error'); }
+          continue;
+        }
         p.x = ex.x + 13 - p.w / 2;
         this.finishLevel();
       }
@@ -467,20 +576,99 @@ const Game = {
     for (const k in this.bumps) if (--this.bumps[k] <= 0) delete this.bumps[k];
     for (const q of this.parts) { q.x += q.vx; q.y += q.vy; q.vy += q.g; q.life--; }
     this.parts = this.parts.filter((q) => q.life > 0);
-    if (this.parts.length > 400) this.parts.splice(0, this.parts.length - 400);
+    if (this.parts.length > 500) this.parts.splice(0, this.parts.length - 500);
     for (const r of this.rings) { r.t++; r.r += (r.max - r.r) * 0.2; }
     this.rings = this.rings.filter((r) => r.t < 18);
     for (const g of this.ghosts) g.life--;
     this.ghosts = this.ghosts.filter((g) => g.life > 0);
     for (const t of this.texts) { t.life--; t.y -= 0.4; }
     this.texts = this.texts.filter((t) => t.life > 0);
+    if (this.texts.length > 40) this.texts.splice(0, this.texts.length - 40);
     if (this.bannerObj && ++this.bannerObj.t > this.bannerObj.max) this.bannerObj = null;
     if (this.shakeT > 0) { this.shakeT--; if (this.shakeT === 0) this.shakeMag = 0; }
     if (this.doorMsgT > 0) this.doorMsgT--;
     if (this.flashT > 0) this.flashT--;
+    if (this.superFlash > 0) this.superFlash--;
     if (this.frame % 300 === 0) Ach.check();
 
     this.updateCamera(false);
+  },
+
+  updateEnemies() {
+    const p = this.player;
+    for (const e of this.enemies) {
+      if (!e.alive) { if (e.dying > 0) e.dying--; continue; }
+      e.update();
+      if (e.tick) e.tick();
+      if (e.hitCD > 0) e.hitCD--;
+      if (!e.alive || p.dead || p.exiting || !overlap(p, e)) continue;
+      const fromTop = p.pounding || (p.vy > 0 && p.prevY + p.h <= e.y + 6);
+      if (e.harmless) {
+        if (p.dashT > 0) this.hitEnemy(e, 3, 'dash');
+        else if (fromTop) { this.hitEnemy(e, 2, 'stomp'); p.vy = -6; p.noCut = true; p.pounding = false; }
+        continue;
+      }
+      if (e.kind === 'carambano') {
+        if (e.harmful) { p.hurt(e.cx); e.alive = false; e.gone = true; this.burst(e.cx, e.cy, 10, '#e8faff', 2); Sound.play('freeze'); }
+        continue;
+      }
+      if (e.intangible && e.intangible()) continue;
+      if (e.isVerity) {
+        if (!e.harmful || p.dashT > 0) continue;
+        if (p.vy > 0 && p.prevY + p.h <= e.y + 8) { e.hitBy('stomp'); p.vy = -7; p.noCut = true; continue; }
+        p.hurt(e.cx);
+        continue;
+      }
+      if (p.dashT > 0) { this.hitEnemy(e, 3, 'dash'); continue; }
+      if (fromTop && e.stompable) {
+        this.hitEnemy(e, 2, 'stomp');
+        p.vy = Input.down('jump') ? -8.4 : -6.2; p.noCut = true; p.pounding = false;
+        p.combo++;
+        if (p.combo > 1) { this.addSubs(p.combo, e.cx, e.y - 6); this.floatText(e.cx, e.y - 16, 'COMBO x' + p.combo, '#ffd23f'); }
+      } else if (p.invuln === 0) {
+        p.hurt(e.cx);
+      }
+    }
+    this.enemies = this.enemies.filter((e) => e.alive || e.dying > 0 || (e.isVerity && !e.gone));
+  },
+
+  updateBoss() {
+    const B = this.boss, p = this.player;
+    if (!B) return;
+    B.update();
+    if (!this.boss || p.dead || p.exiting) return;
+    if (B.stompCD > 0) B.stompCD--;
+    const hb = B.hitbox();
+    if (B.state === 'dead' || B.state === 'intro' || B.state === 'hide' || !overlap(p, hb)) return;
+    const fromTop = p.pounding || (p.vy > 0 && p.prevY + p.h <= hb.y + 12);
+    if (fromTop && B.vulnerableTop()) {
+      if (!B.stompCD) { B.hit(B.stompDamage(), 'stomp'); B.stompCD = 20; }
+      p.vy = -8; p.noCut = true; p.pounding = false;
+    } else if (B.harmful() && p.dashT === 0) p.hurt(B.cx);
+  },
+
+  // Modificadores del nivel: viento, gas venenoso, clima.
+  updateMods() {
+    const p = this.player;
+    if (this.mods.has('tormenta') || this.mods.has('viento')) {
+      this.windT++;
+      const cycle = this.windT % 420;
+      if (cycle === 250) { this.windDir = Math.random() < 0.7 ? -1 : 1; this.floatText(p.cx, p.y - 16, '¡RÁFAGA!', '#ffe6b0'); Sound.play('wind'); }
+      const k = cycle >= 290 && cycle < 400 ? Math.sin(((cycle - 290) / 110) * Math.PI) : 0;
+      this.wind = this.windDir * 0.85 * k;
+      if (k > 0.2 && this.frame % 2 === 0) {
+        this.parts.push({ x: this.cam.x + (this.windDir > 0 ? -10 : VW + 10), y: this.cam.y + rand(10, VH - 10), vx: this.windDir * rand(5, 8), vy: rand(-0.3, 0.3), life: 70, max: 70, c: 'rgba(255,240,210,0.55)', s: 1, g: 0, streak: true });
+      }
+    } else this.wind = 0;
+    const G = this.gas;
+    if (G && !p.dead && !p.exiting) {
+      if (this.run.frames > 90) G.x += G.speed;
+      G.x = Math.max(G.x, this.cam.x - 200);
+      if (p.cx < G.x) {
+        if (++G.hurtT >= 75) { G.hurtT = 0; p.invuln = 0; if (p.hurt(G.x - 200)) { p.vx = 3; Sound.play('gas'); } }
+      } else G.hurtT = 45;
+      for (const e of this.enemies) if (e.alive && !e.isVerity && !e.noStats && e.cx < G.x - 20 && this.frame % 60 === 0) this.hitEnemy(e, 1, 'gas');
+    }
   },
 
   updateEndless() {
@@ -496,7 +684,10 @@ const Game = {
       E.wallX += 1;
     }
     const th = Endless.themeAt(Math.floor(p.cx / TILE));
-    if (th !== E.theme) { E.theme = th; this.banner(WORLD_INFO[th].name.toUpperCase(), E.dist + ' m', 120); }
+    if (th !== E.theme) {
+      E.theme = th; this.banner(WORLD_INFO[th].name.toUpperCase(), E.dist + ' m', 120);
+      if (R3D.active) R3D.setEnv(th);
+    }
     const minX = this.cam.x - 320;
     this.enemies = this.enemies.filter((e) => e.x > minX);
     this.items = this.items.filter((i) => i.x > minX);
@@ -543,336 +734,10 @@ const Game = {
     else { this.cam.x = lerp(this.cam.x, tx, 0.14); this.cam.y = lerp(this.cam.y, ty, 0.1); }
   },
 
-  // ---------- Dibujo ----------
-  drawBg(ctx, world, camX, camY, L) {
-    const B = bgLayers(world);
-    const maxY = Math.max(0, L.h * TILE - VH);
-    const vy = Math.round((maxY - camY) * 0.25);
-    const rep = (img, f, y) => {
-      const w = img.width;
-      let off = -(((camX * f) % w) + w) % w;
-      for (let x = Math.round(off); x < VW; x += w) ctx.drawImage(img, x, y);
-    };
-    if (world === 1) {
-      const g = ctx.createLinearGradient(0, 0, 0, VH);
-      g.addColorStop(0, '#58b0ff'); g.addColorStop(1, '#cdefff');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-      ctx.fillStyle = '#fff6a0'; ctx.fillRect(Math.round(VW * 0.78 - camX * 0.02), 22 + vy * 0.3, 22, 22);
-      ctx.fillStyle = '#ffe85a'; ctx.fillRect(Math.round(VW * 0.78 - camX * 0.02) + 3, 25 + vy * 0.3, 16, 16);
-      const cw = B.clouds.width;
-      let off = -(((camX * 0.12 + this.frame * 0.08) % cw) + cw) % cw;
-      for (let x = Math.round(off); x < VW; x += cw) ctx.drawImage(B.clouds, x, Math.round(vy * 0.4));
-      rep(B.far, 0.25, Math.round(vy * 0.6));
-      rep(B.near, 0.5, Math.round(vy));
-    } else if (world === 2) {
-      const g = ctx.createLinearGradient(0, 0, 0, VH);
-      g.addColorStop(0, '#100c16'); g.addColorStop(1, '#221a2c');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-      rep(B.far, 0.2, Math.round(vy * 0.5));
-      rep(B.near, 0.45, Math.round(vy));
-    } else {
-      ctx.fillStyle = '#1c1222'; ctx.fillRect(0, 0, VW, VH);
-      rep(B.near, 0.5, Math.round(vy) - 20);
-    }
-  },
-
-  drawTiles(ctx, L, camX, camY, collectLava) {
-    const x0 = Math.floor(camX / TILE), x1 = Math.floor((camX + VW) / TILE);
-    const y0 = Math.max(0, Math.floor(camY / TILE)), y1 = Math.min(L.h - 1, Math.floor((camY + VH) / TILE));
-    const lf = Math.floor(this.frame / 8) % 4, bf = Math.floor(this.frame / 16) % 2;
-    if (collectLava) this.lavaLights.length = 0;
-    for (let ty = y0; ty <= y1; ty++) {
-      for (let tx = x0; tx <= x1; tx++) {
-        const t = L.get(tx, ty);
-        if (!t) continue;
-        const theme = tx >= 0 && tx < L.w ? L.theme[tx] || L.world : L.world;
-        const A = tileAtlas(theme);
-        const h = hash2(tx, ty);
-        let img;
-        switch (t) {
-          case T.GROUND: {
-            const up = L.get(tx, ty - 1);
-            img = SOLID[up] ? A['g' + Math.floor(h * 3)] : A['gt' + Math.floor(h * 3)];
-            break;
-          }
-          case T.ALT: img = A['a' + Math.floor(h * 2)]; break;
-          case T.BREAK: img = A.brk; break;
-          case T.PLAT: img = A.plat; break;
-          case T.SPIKE: img = A.spk; break;
-          case T.SPIKE_D: img = A.spkd; break;
-          case T.LAVA: {
-            const top = L.get(tx, ty - 1) !== T.LAVA;
-            img = top ? A['lavat' + lf] : A['lava' + lf];
-            if (top && collectLava && tx % 2 === 0) this.lavaLights.push(tx * TILE + 8, ty * TILE + 4);
-            break;
-          }
-          case T.SLIME: img = A.slime; break;
-          case T.BONUS: img = A['bon' + bf]; break;
-          case T.POWER: img = A['pow' + bf]; break;
-          case T.USED: img = A.used; break;
-          case T.DOOR: img = A.door; break;
-          case T.GLASS: img = A.glass; break;
-          default: continue;
-        }
-        const bump = this.bumps[tx + ',' + ty];
-        const oy = bump ? -Math.round(Math.sin((bump / 8) * Math.PI) * 4) : 0;
-        const sx = tx * TILE - camX, sy = ty * TILE - camY + oy;
-        ctx.drawImage(img, sx, sy);
-        // detalles automáticos
-        if (t === T.GROUND && theme === 1 && !SOLID[L.get(tx, ty - 1)] && L.get(tx, ty - 1) === T.AIR) {
-          if (h < 0.1) { ctx.fillStyle = h < 0.05 ? '#ff5a7a' : '#ffe14a'; ctx.fillRect(sx + 6, sy - 4, 3, 3); ctx.fillStyle = '#3e8a2a'; ctx.fillRect(sx + 7, sy - 1, 1, 1); }
-          else if (h < 0.28) { ctx.fillStyle = '#4fa82e'; ctx.fillRect(sx + 3, sy - 2, 1, 2); ctx.fillRect(sx + 5, sy - 3, 1, 3); ctx.fillRect(sx + 11, sy - 2, 1, 2); }
-        }
-        if ((t === T.ALT || t === T.GROUND) && theme === 2 && L.get(tx, ty + 1) === T.AIR && h > 0.82) {
-          ctx.fillStyle = '#4a4652'; ctx.fillRect(sx + 6, sy + 16, 4, 3); ctx.fillRect(sx + 7, sy + 19, 2, 3);
-        }
-      }
-    }
-  },
-
-  drawDecor(ctx, camX, camY) {
-    for (const d of this.level.decor) {
-      const x = d.x * TILE - camX, y = d.y * TILE - camY;
-      if (x < -16 || x > VW || y < -16 || y > VH) continue;
-      if (d.kind === 'torch') {
-        ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x + 7, y + 7, 2, 7);
-        const f = (this.frame + d.x * 7) % 12 < 6;
-        ctx.fillStyle = '#ff8a1a'; ctx.fillRect(x + 6, y + 3 + (f ? 0 : 1), 4, 4);
-        ctx.fillStyle = '#ffe14a'; ctx.fillRect(x + 7, y + 4 + (f ? 0 : 1), 2, 2);
-      } else if (d.kind === 'web') {
-        ctx.fillStyle = 'rgba(230,230,240,0.5)';
-        for (let i = 0; i < 12; i++) { ctx.fillRect(x + i, y + i, 1, 1); ctx.fillRect(x + 15 - i, y + i, 1, 1); }
-        ctx.fillRect(x + 7, y, 1, 14); ctx.fillRect(x, y + 6, 16, 1);
-      }
-    }
-  },
-
-  drawPeeks(ctx, camX, camY) {
-    const head = sprite('vhead', 14, 13, (g) => drawVerityHead(g, 0, 0));
-    for (const pk of this.peeks) {
-      const e = Math.sin((pk.t / 120) * Math.PI);
-      const out = Math.min(1, e * 1.6) * 9;
-      const x = pk.side < 0 ? pk.tx * TILE + 2 - out : pk.tx * TILE + 16 - 12 + out;
-      ctx.save();
-      if (pk.side > 0) { ctx.translate(Math.round(x - camX) + 14, Math.round(pk.ty * TILE - 1 - camY)); ctx.scale(-1, 1); ctx.drawImage(head, 0, 0); }
-      else ctx.drawImage(head, Math.round(x - camX), Math.round(pk.ty * TILE - 1 - camY));
-      ctx.restore();
-    }
-  },
-
-  drawEndlessChaser(ctx, camX, camY) {
-    const E = this.endless;
-    const x = Math.round(E.wallX - camX);
-    if (x < -80) return;
-    const g = ctx.createLinearGradient(x - 120, 0, x + 30, 0);
-    g.addColorStop(0, 'rgba(0,0,0,0.95)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(Math.min(0, x - 120), 0, Math.max(0, x + 30 - Math.min(0, x - 120)), VH);
-    const head = sprite('vhead', 14, 13, (gg) => drawVerityHead(gg, 0, 0));
-    const py = clamp(this.player.cy - camY - 26, 10, VH - 70);
-    const bob = Math.sin(this.frame * 0.08) * 4;
-    ctx.drawImage(head, x - 44, Math.round(py + bob), 56, 52);
-  },
-
-  renderGame(ctx) {
-    const L = this.level;
-    let shx = 0, shy = 0;
-    if (this.shakeT > 0) { shx = rand(-1, 1) * this.shakeMag * (this.shakeT / 14); shy = rand(-1, 1) * this.shakeMag * (this.shakeT / 14); }
-    const camX = Math.round(this.cam.x + shx), camY = Math.round(this.cam.y + shy);
-    this.camR.x = camX; this.camR.y = camY;
-    const cam = this.camR;
-    const world = this.mode === 'endless' ? this.endless.theme : L.world;
-    this.drawBg(ctx, world, camX, camY, L);
-    this.drawPeeks(ctx, camX, camY);
-    this.drawTiles(ctx, L, camX, camY, true);
-    this.drawDecor(ctx, camX, camY);
-    for (const s of this.signs) ctx.drawImage(signSprite(), Math.round(s.x - camX), Math.round(s.y - camY));
-    for (const f of this.flags) ctx.drawImage(flagSprite(f.active, Math.floor(f.t / 8) % 4), Math.round(f.x - camX), Math.round(f.y - camY));
-    for (const ex of this.exits) {
-      ctx.globalAlpha = 0.4; ctx.drawImage(glowSprite('#b060ff'), Math.round(ex.x - 20 - camX), Math.round(ex.y - 12 - camY), 66, 64); ctx.globalAlpha = 1;
-      ctx.drawImage(portalFrame(Math.floor(ex.t / 5) % 8), Math.round(ex.x - camX), Math.round(ex.y - camY));
-    }
-    for (const it of this.items) it.draw(ctx, cam);
-    for (const q of this.plats) q.draw(ctx, cam);
-    for (const e of this.enemies) {
-      if (e.alive) { e.draw(ctx, cam); continue; }
-      if (e.dying <= 0) continue;
-      const k = e.dying / 24;
-      const bx = Math.round(e.cx - camX), by = Math.round(e.y + e.h - camY);
-      ctx.save(); ctx.globalAlpha = k; ctx.translate(bx, by); ctx.scale(1 + (1 - k) * 0.6, k); ctx.translate(-bx, -by);
-      e.draw(ctx, cam); ctx.restore();
-    }
-    if (this.boss) this.boss.draw(ctx, cam);
-    for (const g of this.ghosts) { ctx.globalAlpha = (g.life / 12) * 0.45; drawSpr(ctx, g.img, g.x - camX, g.y - camY, g.flip); }
-    ctx.globalAlpha = 1;
-    if (!(this.player.dead && this.player.y > L.h * TILE + 40)) this.player.draw(ctx, cam);
-    for (const pr of this.projs) pr.draw(ctx, cam);
-    for (const q of this.parts) {
-      ctx.globalAlpha = Math.min(1, (q.life / q.max) * 1.5);
-      ctx.fillStyle = q.c; ctx.fillRect(Math.round(q.x - camX), Math.round(q.y - camY), q.s, q.s);
-    }
-    ctx.globalAlpha = 1;
-    for (const r of this.rings) {
-      ctx.strokeStyle = r.c; ctx.globalAlpha = 1 - r.t / 18; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(r.x - camX, r.y - camY, r.r, r.r * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    if (this.mode === 'endless') this.drawEndlessChaser(ctx, camX, camY);
-    this.drawDark(ctx, world, camX, camY);
-    if (this.flashT > 0) { ctx.fillStyle = 'rgba(220,220,255,' + (this.flashT / 14) * 0.4 + ')'; ctx.fillRect(0, 0, VW, VH); }
-  },
-
-  drawDark(ctx, world, camX, camY) {
-    let dark = WORLD_INFO[world].dark;
-    if (this.mode === 'endless') dark *= 0.8;
-    if (!dark) return;
-    const lg = this.lctx;
-    lg.globalCompositeOperation = 'source-over';
-    lg.clearRect(0, 0, VW, VH);
-    lg.fillStyle = 'rgba(3,2,10,' + dark + ')';
-    lg.fillRect(0, 0, VW, VH);
-    lg.globalCompositeOperation = 'destination-out';
-    const light = (x, y, r) => {
-      const sx = x - camX, sy = y - camY;
-      if (sx < -r || sy < -r || sx > VW + r || sy > VH + r) return;
-      lg.drawImage(LIGHT, sx - r, sy - r, r * 2, r * 2);
-    };
-    const p = this.player;
-    light(p.cx, p.cy, (this.skin === 'hamster' ? 125 : 95) + Math.sin(this.frame * 0.1) * 3);
-    for (const t of this.torches) light(t.x * TILE + 8, t.y * TILE + 5, 60 + ((this.frame + t.x * 13) % 20 < 10 ? 2 : 0));
-    for (let i = 0; i < this.lavaLights.length; i += 2) light(this.lavaLights[i], this.lavaLights[i + 1], 44);
-    for (const ex of this.exits) light(ex.x + 13, ex.y + 20, 70);
-    for (const f of this.flags) if (f.active) light(f.x + 6, f.y + 8, 40);
-    for (const it of this.items) if (it.kind === 'diamond' || it.kind === 'power' || it.kind === 'orb') light(it.x + it.w / 2, it.y + it.h / 2, 26);
-    for (const pr of this.projs) if (pr.kind === 'laser') light(pr.x + 5, pr.y + 1, 30);
-    if (this.boss) light(this.boss.x + this.boss.w / 2, this.boss.y + 10, 50);
-    lg.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.light, 0, 0);
-    if (this.skin === 'hamster' && !p.dead) {
-      ctx.globalAlpha = 0.6 + Math.sin(this.frame * 0.15) * 0.2;
-      const ex = p.facing > 0 ? p.x - 3 + 7 : p.x - 3 + 8;
-      ctx.drawImage(glowSprite('#ff2020'), Math.round(ex - 8 - camX), Math.round(p.y + 2 - 8 + 4 - camY), 16, 16);
-      ctx.globalAlpha = 1;
-    }
-  },
-
-  renderMenu(ctx) {
-    const D = this.demo;
-    const L = D.L, maxX = L.w * TILE - VW;
-    if (D.x > maxX) D.x = 0;
-    const camX = Math.round(D.x), camY = L.h * TILE - VH;
-    this.drawBg(ctx, 1, camX, camY, L);
-    this.drawTiles(ctx, L, camX, camY, false);
-    const ex = L.spawns.filter((s) => s.ch === 'E');
-    for (const e of ex) ctx.drawImage(portalFrame(Math.floor(this.frame / 5) % 8), e.x * TILE + 8 - 13 - camX, (e.y + 1) * TILE - 40 - camY);
-    const t = this.frame % 600;
-    if (t < 160) {
-      const k = Math.sin((t / 160) * Math.PI);
-      const head = sprite('vhead', 14, 13, (g) => drawVerityHead(g, 0, 0));
-      ctx.drawImage(head, Math.round(VW - k * 30), Math.round(VH * 0.55), 28, 26);
-    }
-  },
-
-  render(main, W, H) {
-    const ctx = this.bctx;
-    ctx.imageSmoothingEnabled = false;
-    if (this.state === 'menu' || this.state === 'boot' || !this.player) this.renderMenu(ctx);
-    else this.renderGame(ctx);
-    main.imageSmoothingEnabled = false;
+  // Posición en pantalla (píxeles del canvas) de un punto del mundo.
+  toScreen(x, y, W, H) {
+    if (R3D.active) return R3D.project(x, y);
     const S = H / VH;
-    main.drawImage(this.buf, 0, 0, VW, VH, 0, 0, Math.ceil(VW * S), H);
-    if (this.state !== 'menu' && this.state !== 'boot' && this.player) this.drawHUD(main, W, H, S);
-  },
-
-  drawHUD(g, W, H, S) {
-    const u = H / 300;
-    const p = this.player;
-    const font = (s) => 'bold ' + Math.round(s) + 'px "Trebuchet MS", Verdana, sans-serif';
-    const text = (s, x, y, size, color, align) => {
-      g.font = font(size); g.textAlign = align || 'left'; g.textBaseline = 'middle';
-      g.lineWidth = Math.max(2, size * 0.22); g.strokeStyle = 'rgba(0,0,0,0.85)'; g.lineJoin = 'round';
-      g.strokeText(s, x, y); g.fillStyle = color || '#fff'; g.fillText(s, x, y);
-    };
-    g.imageSmoothingEnabled = false;
-    const L = 10 * u;
-    for (let i = 0; i < p.maxHp; i++) g.drawImage(i < p.hp ? ICONS.heart : ICONS.heartEmpty, L + i * 11 * u, 8 * u, 9 * u, 9 * u);
-    let hx = L + p.maxHp * 11 * u + 2 * u;
-    if (p.shield) { g.drawImage(ICONS.shield, hx, 7.5 * u, 9 * u, 10 * u); hx += 12 * u; }
-    g.drawImage(ICONS.sub, L, 21 * u, 12 * u, 10 * u);
-    text(String(Save.data.subs), L + 15 * u, 26.5 * u, 11 * u, '#ffffff');
-    let y = 40 * u;
-    if (this.keys > 0) { g.drawImage(ICONS.key, L, y - 3 * u, 11 * u, 6 * u); text('x' + this.keys, L + 14 * u, y, 9 * u, '#ffd23f'); y += 12 * u; }
-    if (p.power) {
-      const info = POWER_INFO[p.power.type], ic = ICONS[info.icon];
-      g.drawImage(ic, L, y - 5 * u, ic.width * u, ic.height * u);
-      g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(L + 15 * u, y - 2 * u, 40 * u, 4 * u);
-      g.fillStyle = info.color; g.fillRect(L + 15 * u, y - 2 * u, 40 * u * (p.power.time / p.power.max), 4 * u);
-    }
-    const cx = W / 2;
-    if (this.mode === 'endless') {
-      text(this.endless.dist + ' m', cx, 14 * u, 15 * u, '#ffffff', 'center');
-      text('Récord: ' + Math.max(Save.data.endlessBest, this.endless.dist) + ' m', cx, 28 * u, 8 * u, '#ffd23f', 'center');
-    } else {
-      if (!this.def.boss) {
-        for (let i = 0; i < 3; i++) {
-          const got = this.run.diamonds[i];
-          const info = Save.data.levels[this.def.id];
-          const old = info && info.diamonds[i];
-          g.globalAlpha = got ? 1 : old ? 0.45 : 0.18;
-          g.drawImage(ICONS.diamond, cx - 20 * u + i * 14 * u, 6 * u, 11 * u, 10 * u);
-        }
-        g.globalAlpha = 1;
-      }
-      text(this.def.id + ' · ' + fmtTime(this.run.frames), cx, this.def.boss ? 12 * u : 23 * u, 7.5 * u, '#dddddd', 'center');
-    }
-    const B = this.boss;
-    if (B && B.state !== 'dead') {
-      const bw = Math.min(W * 0.5, 200 * u), bx = cx - bw / 2, by = 22 * u;
-      text('VERITY GIGANTE', cx, by, 8 * u, '#ffe14a', 'center');
-      g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillRect(bx, by + 6 * u, bw, 6 * u);
-      g.fillStyle = '#e63a3a'; g.fillRect(bx + u, by + 7 * u, (bw - 2 * u) * (B.hp / B.maxHp), 4 * u);
-    }
-    // textos flotantes
-    for (const t of this.texts) {
-      g.globalAlpha = Math.min(1, t.life / 20);
-      text(t.text, (t.x - this.camR.x) * S, (t.y - this.camR.y) * S, 7 * u, t.color, 'center');
-    }
-    g.globalAlpha = 1;
-    // cartel cercano
-    if (this.nearSign && !p.dead) this.drawBubble(g, W, u, this.nearSign.text, font);
-    // aviso grande
-    const bn = this.bannerObj;
-    if (bn) {
-      const a = Math.min(1, bn.t / 12, (bn.max - bn.t) / 20);
-      g.globalAlpha = Math.max(0, a);
-      const sc = 1 + Math.max(0, 1 - bn.t / 10) * 0.3;
-      text(bn.title, cx, H * 0.3, 20 * u * sc, bn.color, 'center');
-      if (bn.sub) text(bn.sub, cx, H * 0.3 + 18 * u, 9 * u, '#ffffff', 'center');
-      g.globalAlpha = 1;
-    }
-  },
-
-  drawBubble(g, W, u, msg, font) {
-    const size = 8.5 * u, pad = 8 * u, av = 26 * u;
-    g.font = font(size);
-    const maxW = Math.min(W * 0.62, 330 * u);
-    const words = msg.split(' ');
-    const lines = [];
-    let line = '';
-    for (const w of words) {
-      const test = line ? line + ' ' + w : w;
-      if (g.measureText(test).width > maxW - av - pad * 3 && line) { lines.push(line); line = w; } else line = test;
-    }
-    if (line) lines.push(line);
-    const bw = maxW, bh = Math.max(av + pad * 2, lines.length * size * 1.3 + pad * 2);
-    const bx = W / 2 - bw / 2, by = 40 * u;
-    g.fillStyle = 'rgba(12,12,18,0.88)';
-    g.strokeStyle = '#3ddc5a'; g.lineWidth = 2 * u;
-    g.beginPath();
-    if (g.roundRect) g.roundRect(bx, by, bw, bh, 6 * u); else g.rect(bx, by, bw, bh);
-    g.fill(); g.stroke();
-    if (!this._hamsterIcon) this._hamsterIcon = hamsterCanvas(64, true);
-    g.drawImage(this._hamsterIcon, bx + pad, by + bh / 2 - av / 2, av, av);
-    g.fillStyle = '#ffffff'; g.textAlign = 'left'; g.textBaseline = 'middle';
-    lines.forEach((ln, i) => g.fillText(ln, bx + pad * 2 + av, by + pad + size * 0.65 + i * size * 1.3 + (bh - pad * 2 - lines.length * size * 1.3) / 2));
+    return { x: (x - this.camR.x) * S, y: (y - this.camR.y) * S };
   },
 };

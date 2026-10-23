@@ -1,18 +1,30 @@
-// Menús, tienda, logros, ajustes y controles táctiles.
+// Menús, tienda, Kikin Drops, Camino de Trofeos, logros, ajustes y controles táctiles.
 
 const ACHIEVEMENTS = [
   { id: 'primer', name: 'Mi Primer Video', desc: 'Completa el nivel 1-1.', reward: 20 },
   { id: 'mundo1', name: 'Pradera conquistada', desc: 'Completa el Mundo 1. ¡Desbloquea a Kikin Hámster!', reward: 50 },
   { id: 'mundo2', name: 'Explorador de cuevas', desc: 'Completa el Mundo 2.', reward: 75 },
   { id: 'verity', name: '¡Sobreviví a Verity!', desc: 'Derrota a Verity Gigante.', reward: 150 },
+  { id: 'mundo4', name: 'Rey del desierto', desc: 'Escapa de la tormenta del nivel 4-3.', reward: 75 },
+  { id: 'yeti', name: 'Domador de yetis', desc: 'Derrota al Yeti Gigante.', reward: 120 },
+  { id: 'campeon', name: '¡Campeón de la Arena!', desc: 'Derrota al Mega Robot. Desbloquea a Kikin Robot.', reward: 250 },
   { id: 'subs100', name: '100 suscriptores', desc: 'Consigue 100 subs en total.', goal: 100, stat: 'totalSubs', reward: 25 },
   { id: 'subs500', name: '500 suscriptores', desc: 'Consigue 500 subs en total.', goal: 500, stat: 'totalSubs', reward: 50 },
   { id: 'subs1000', name: '¡1K!', desc: 'Consigue 1000 subs en total, como las visitas del primer video.', goal: 1000, stat: 'totalSubs', reward: 100 },
   { id: 'stomp25', name: 'Aplastador', desc: 'Aplasta 25 enemigos saltando encima.', goal: 25, stat: 'stomps', reward: 30 },
   { id: 'kills100', name: 'Exterminador', desc: 'Derrota 100 enemigos.', goal: 100, stat: 'kills', reward: 60 },
-  { id: 'laser10', name: 'Ojos de hámster', desc: 'Elimina 10 enemigos con el láser.', goal: 10, stat: 'laserKills', reward: 40 },
+  { id: 'disparos100', name: 'Gatillo fácil', desc: 'Derrota 100 enemigos a disparos.', goal: 100, stat: 'shotKills', reward: 50 },
+  { id: 'laser10', name: 'Ojos de hámster', desc: 'Elimina 10 enemigos con rayos.', goal: 10, stat: 'laserKills', reward: 40 },
+  { id: 'super10', name: '¡Súper!', desc: 'Usa el SÚPER 10 veces.', goal: 10, stat: 'supers', reward: 40 },
   { id: 'diam10', name: 'Minero', desc: 'Encuentra 10 diamantes.', goal: 10, stat: 'diamonds', reward: 40 },
-  { id: 'diamAll', name: 'Coleccionista', desc: 'Encuentra todos los diamantes.', goal: TOTAL_DIAMONDS, stat: 'diamonds', reward: 150 },
+  { id: 'diamAll', name: 'Coleccionista', desc: 'Encuentra todos los diamantes.', goal: TOTAL_DIAMONDS, stat: 'diamonds', reward: 200 },
+  { id: 'gemas50', name: 'Atrapagemas', desc: 'Consigue 50 gemas en total.', goal: 50, stat: 'gemsTotal', reward: 40 },
+  { id: 'cubos3', name: 'Cubo a cubo', desc: 'Consigue 3 cubos de poder en un mismo nivel.', reward: 40 },
+  { id: 'arbusto', name: 'Emboscada', desc: 'Derrota a un enemigo mientras estás escondido en un arbusto.', reward: 30 },
+  { id: 'drop10', name: 'Abrecajas', desc: 'Abre 10 Kikin Drops.', goal: 10, stat: 'dropsOpened', reward: 40 },
+  { id: 'legendaria', name: '¡LEGENDARIA!', desc: 'Consigue un Kikin Drop legendario.', goal: 1, stat: 'legendaries', reward: 100 },
+  { id: 'trofeos100', name: '100 trofeos', desc: 'Llega a 100 trofeos.', goal: 100, stat: 'trophies', reward: 50 },
+  { id: 'trofeos300', name: '300 trofeos', desc: 'Llega a 300 trofeos.', goal: 300, stat: 'trophies', reward: 120 },
   { id: 'nodmg', name: 'Intocable', desc: 'Completa un nivel sin recibir daño.', reward: 40 },
   { id: 'speed', name: 'Speedrunner', desc: 'Completa el 1-1 en menos de 50 segundos.', reward: 40 },
   { id: 'inf500', name: 'Corredor', desc: 'Recorre 500 m en el Modo Infinito.', reward: 40 },
@@ -24,9 +36,25 @@ const ACHIEVEMENTS = [
   { id: 'daily3', name: 'Fan fiel', desc: 'Reclama la recompensa diaria 3 días seguidos.', reward: 50 },
 ];
 
+const TROPHY_ROAD = [
+  { t: 10, r: { type: 'drop', rarity: 0 } },
+  { t: 25, r: { type: 'subs', n: 100 } },
+  { t: 50, r: { type: 'gems', n: 15 } },
+  { t: 75, r: { type: 'drop', rarity: 1 } },
+  { t: 100, r: { type: 'skin', id: 'vaquero' } },
+  { t: 140, r: { type: 'gems', n: 25 } },
+  { t: 180, r: { type: 'drop', rarity: 2 } },
+  { t: 220, r: { type: 'subs', n: 400 } },
+  { t: 260, r: { type: 'skin', id: 'cuervo' } },
+  { t: 300, r: { type: 'drop', rarity: 3 } },
+  { t: 360, r: { type: 'gems', n: 50 } },
+  { t: 420, r: { type: 'drop', rarity: 4 } },
+];
+
 const Ach = {
   progress(a) {
     if (a.stat === 'totalSubs') return Save.data.totalSubs;
+    if (a.stat === 'trophies') return Save.data.trophies;
     if (a.stat === 'diamonds') return Save.diamondCount();
     if (a.stat) return Save.data.stats[a.stat] || 0;
     return null;
@@ -60,6 +88,7 @@ const UI = {
   isTouch: false,
   icons: {},
   touchState: '',
+  drop: null,
 
   $(s) { return document.querySelector(s); },
   el(tag, cls, html) {
@@ -68,13 +97,13 @@ const UI = {
     if (html !== undefined) e.innerHTML = html;
     return e;
   },
+  img(key) { return '<img class="subicon px" src="' + this.icons[key] + '" alt="">'; },
 
   init() {
     this.isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    for (const k of ['sub', 'diamond', 'heart', 'key', 'laser']) this.icons[k] = ICONS[k].toDataURL();
+    for (const k of ['sub', 'diamond', 'heart', 'key', 'laser', 'gem', 'cube', 'trophy']) this.icons[k] = ICONS[k].toDataURL();
     document.querySelectorAll('img[data-icon]').forEach((img) => { img.src = this.icons[img.dataset.icon]; });
-    const av = this.$('#logo-avatar');
-    av.getContext('2d').drawImage(hamsterCanvas(128, true), 0, 0);
+    this.$('#logo-avatar').getContext('2d').drawImage(hamsterCanvas(128, true), 0, 0);
 
     document.addEventListener('click', (e) => {
       const b = e.target.closest('[data-ui]');
@@ -92,12 +121,13 @@ const UI = {
       if (Game.state === 'pause' && this.cur === 'pause') this.resume();
       else if (this.cur && this.cur !== 'title' && Game.state !== 'play') this.back();
     });
+    this.$('#drop-stage').addEventListener('click', () => this.tapDrop());
     this.initTouch();
     this.applyControls();
     window.addEventListener('resize', () => this.checkRotate());
   },
 
-  action(name, el) {
+  action(name) {
     switch (name) {
       case 'play': {
         const i = LEVELS.findIndex((L, idx) => this.unlocked(idx) && !(Save.data.levels[L.id] && Save.data.levels[L.id].done));
@@ -107,6 +137,8 @@ const UI = {
       case 'levels': this.showLevels(); break;
       case 'endless': Game.startEndless(); break;
       case 'shop': this.showShop(); break;
+      case 'drops': this.showDrops(); break;
+      case 'trophy': this.showTrophies(); break;
       case 'ach': this.showAch(); break;
       case 'settings': this.settingsFrom = 'title'; this.showSettings(); break;
       case 'settings-pause': this.settingsFrom = 'pause'; this.showSettings(); break;
@@ -137,14 +169,23 @@ const UI = {
     this.title();
   },
 
+  refreshWallet() {
+    this.$('#title-subs').textContent = Save.data.subs;
+    this.$('#title-gems').textContent = Save.data.gems;
+    this.$('#title-trophies').textContent = Save.data.trophies;
+    const n = Save.data.drops.length;
+    const b = this.$('#drops-n');
+    b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
+  },
+
   title() {
     Save.save();
     Game.toMenu();
-    this.$('#title-subs').textContent = Save.data.subs;
+    this.refreshWallet();
     this.show('title');
     const r = this.claimDaily();
     if (r) {
-      this.popup('¡RECOMPENSA DIARIA!', '<p>Gracias por volver a jugar.</p><p><b style="color:#fff;font-size:20px">+' + r.amount + ' subs</b></p><p>Racha: ' + r.streak + (r.streak === 1 ? ' día' : ' días seguidos') + '</p>', 'sub', () => this.title());
+      this.popup('¡RECOMPENSA DIARIA!', '<p>Gracias por volver a jugar.</p><p><b style="color:#fff;font-size:20px">+' + r.amount + ' subs</b> y un <b style="color:#5ee06a">KIKIN DROP</b></p><p>Racha: ' + r.streak + (r.streak === 1 ? ' día' : ' días seguidos') + '</p>', 'sub', () => this.title());
     }
   },
 
@@ -155,6 +196,7 @@ const UI = {
     d.last = today;
     const amount = 20 + Math.min(d.streak, 7) * 10;
     Save.addSubs(amount);
+    Save.addDrop(d.streak >= 5 ? 1 : 0);
     Save.save();
     if (d.streak >= 3) Ach.unlock('daily3');
     return { amount, streak: d.streak };
@@ -162,6 +204,7 @@ const UI = {
 
   onGameStart() {
     Input.clear();
+    this.touchState = '';
     this.hideScreens();
   },
 
@@ -172,7 +215,7 @@ const UI = {
     const info = Game.mode === 'endless'
       ? 'Modo Infinito · ' + Game.endless.dist + ' m'
       : Game.def.id + ' · ' + Game.def.name + ' · Diamantes ' + Game.run.diamonds.filter(Boolean).length + '/3';
-    this.$('#pause-info').textContent = info;
+    this.$('#pause-info').textContent = info + ' · Ataque: ' + ATTACKS[Game.attack].name;
     this.show('pause');
     Save.save();
   },
@@ -195,23 +238,25 @@ const UI = {
     return !!(prev && prev.done);
   },
 
-  diaImgs(states, cls) {
-    return states.map((s) => '<img class="px ' + (s === 2 ? 'got' : s ? '' : 'off') + (cls ? ' ' + cls : '') + '" src="' + this.icons.diamond + '" alt="">').join('');
+  diaImgs(states) {
+    return states.map((s) => '<img class="px ' + (s === 2 ? 'got' : s ? '' : 'off') + '" src="' + this.icons.diamond + '" alt="">').join('');
   },
 
   showLevels() {
     const list = this.$('#lv-list');
     list.innerHTML = '';
-    for (const w of [1, 2, 3]) {
+    for (const w of [1, 2, 3, 4, 5, 6]) {
       const sec = this.el('div', 'world', '<h3>Mundo ' + w + ' · ' + WORLD_INFO[w].name + '</h3>');
       const cards = this.el('div', 'cards');
       LEVELS.forEach((L, i) => {
         if (L.world !== w) return;
         const info = Save.data.levels[L.id];
         const open = this.unlocked(i);
-        const b = this.el('button', 'card w' + w + (open ? '' : ' locked'));
+        const b = this.el('button', 'card w' + Math.min(w, 3) + (open ? '' : ' locked'));
+        if (w >= 4) b.style.background = { 4: 'linear-gradient(160deg,#8a5a24,#2a1a0a)', 5: 'linear-gradient(160deg,#3a6a9a,#101e2e)', 6: 'linear-gradient(160deg,#6a2fd0,#1a0a3a)' }[w];
+        const mods = (L.mods || []).map((m) => ({ lluvia: 'LLUVIA', tormenta: 'VIENTO', gas: L.gasName || 'GAS', gemas: 'GEMAS', nieve: 'NIEVE', noche: 'NOCHE' }[m])).filter(Boolean);
         const dias = L.boss ? '<span style="font-size:12px;color:#ffe14a;font-weight:800">JEFE FINAL</span>' : this.diaImgs(info ? info.diamonds : [0, 0, 0]);
-        b.innerHTML = '<div class="num">' + L.id + '</div><div class="nm">' + L.name + '</div><div class="dias">' + dias + '</div>' +
+        b.innerHTML = '<div class="num">' + L.id + '</div><div class="nm">' + L.name + (mods.length ? ' · <span style="color:#ffd23f">' + mods.join(' · ') + '</span>' : '') + '</div><div class="dias">' + dias + '</div>' +
           (info && info.done ? '<div class="best">✓ ' + fmtTime(info.best) + '</div>' : '');
         if (open) b.addEventListener('click', () => { Sound.resume(); Sound.play('click'); Game.startLevel(i); });
         cards.appendChild(b);
@@ -219,44 +264,59 @@ const UI = {
       sec.appendChild(cards);
       list.appendChild(sec);
     }
-    this.$('#lv-dias').innerHTML = '<img class="subicon px" src="' + this.icons.diamond + '" alt=""> ' + Save.diamondCount() + '/' + TOTAL_DIAMONDS;
+    this.$('#lv-dias').innerHTML = this.img('diamond') + ' ' + Save.diamondCount() + '/' + TOTAL_DIAMONDS;
     this.show('levels');
+  },
+
+  skinPreview(s) {
+    const snap = R3D.ok ? R3D.snapshot(s.id) : null;
+    const cv = this.el('canvas', snap ? '' : 'px');
+    if (snap) {
+      cv.width = snap.width; cv.height = snap.height;
+      cv.getContext('2d').drawImage(snap, 0, 0);
+      cv.style.width = '45px'; cv.style.height = '60px';
+    } else {
+      cv.width = 16; cv.height = 24;
+      const g = cv.getContext('2d');
+      if (s.id === 'arcoiris') g.filter = 'hue-rotate(90deg)';
+      if (s.id === 'fantasma') g.globalAlpha = 0.75;
+      g.drawImage(skinFrames(s.id).idle0, 0, 0);
+    }
+    return cv;
   },
 
   showShop() {
     const grid = this.$('#shop-grid');
     grid.innerHTML = '';
     this.$('#shop-subs').textContent = Save.data.subs;
+    this.$('#shop-gems').textContent = Save.data.gems;
     for (const s of SKINS) {
       const owned = Save.data.skins.includes(s.id), eq = Save.data.skin === s.id;
       const card = this.el('div', 'skin' + (eq ? ' eq' : ''));
-      const cv = this.el('canvas', 'px');
-      cv.width = 16; cv.height = 24;
-      const g = cv.getContext('2d');
-      if (s.id === 'arcoiris') g.filter = 'hue-rotate(90deg)';
-      if (s.id === 'fantasma') g.globalAlpha = 0.75;
-      g.drawImage(skinFrames(s.id).idle0, 0, 0);
-      const info = this.el('div', 'info', '<div class="nm">' + s.name + '</div><div class="ds">' + s.desc + '</div>');
+      const gems = s.currency === 'gems';
+      const info = this.el('div', 'info', '<div class="nm">' + s.name + '</div><div class="atk">Ataque: ' + ATTACKS[s.attack].name + (s.brawl ? '<span class="tag">BRAWL</span>' : '') + '</div><div class="ds">' + s.desc + '</div>');
       const btn = this.el('button', 'btn');
       if (eq) { btn.textContent = 'EQUIPADA'; btn.disabled = true; btn.classList.add('green'); }
       else if (owned) { btn.textContent = 'EQUIPAR'; btn.onclick = () => { Save.data.skin = s.id; Save.save(); Sound.play('click'); this.showShop(); }; }
-      else if (s.unlock) { btn.textContent = s.unlock === 'mundo1' ? 'COMPLETA EL MUNDO 1' : 'VENCE A VERITY'; btn.disabled = true; }
+      else if (s.unlock) { btn.textContent = { mundo1: 'COMPLETA EL MUNDO 1', verity: 'VENCE A VERITY', campeon: 'VENCE AL MEGA ROBOT' }[s.unlock] || 'BLOQUEADA'; btn.disabled = true; }
       else {
-        btn.innerHTML = 'COMPRAR · ' + s.price;
+        btn.innerHTML = 'COMPRAR · ' + s.price + ' ' + this.img(gems ? 'gem' : 'sub');
         btn.classList.add('primary');
-        if (Save.data.subs < s.price) btn.disabled = true;
+        if ((gems ? Save.data.gems : Save.data.subs) < s.price) btn.disabled = true;
         btn.onclick = () => this.buy(s);
       }
       info.appendChild(btn);
-      card.appendChild(cv); card.appendChild(info);
+      card.appendChild(this.skinPreview(s)); card.appendChild(info);
       grid.appendChild(card);
     }
     this.show('shop');
   },
 
   buy(s) {
-    if (Save.data.subs < s.price) { Sound.play('error'); return; }
-    Save.data.subs -= s.price;
+    const gems = s.currency === 'gems';
+    const wallet = gems ? 'gems' : 'subs';
+    if (Save.data[wallet] < s.price) { Sound.play('error'); return; }
+    Save.data[wallet] -= s.price;
     Save.data.skins.push(s.id);
     Save.data.skin = s.id;
     Sound.play('buy');
@@ -264,6 +324,144 @@ const UI = {
     Ach.check();
     Save.save();
     this.showShop();
+  },
+
+  // ---------- Kikin Drops: toca la caja para subir su rareza ----------
+  rewardFor(r) {
+    const roll = Math.random();
+    const locked = SKINS.filter((s) => !Save.data.skins.includes(s.id) && !s.unlock);
+    const brawl = locked.filter((s) => s.brawl);
+    const pickSkin = () => (brawl.length && Math.random() < 0.6 ? choice(brawl) : choice(locked));
+    switch (r) {
+      case 0: return roll < 0.7 ? { type: 'subs', n: irand(20, 40) } : { type: 'gems', n: irand(1, 3) };
+      case 1: return roll < 0.6 ? { type: 'subs', n: irand(60, 100) } : { type: 'gems', n: irand(4, 8) };
+      case 2: return roll < 0.5 ? { type: 'subs', n: irand(150, 220) } : { type: 'gems', n: irand(10, 15) };
+      case 3: return locked.length && roll < 0.45 ? { type: 'skin', id: pickSkin().id } : roll < 0.75 ? { type: 'gems', n: irand(20, 30) } : { type: 'subs', n: irand(300, 400) };
+      default: return locked.length ? { type: 'skin', id: pickSkin().id } : { type: 'gems', n: 60 };
+    }
+  },
+
+  giveReward(rw) {
+    if (rw.type === 'subs') Save.addSubs(rw.n);
+    else if (rw.type === 'gems') Save.addGems(rw.n);
+    else if (rw.type === 'drop') Save.addDrop(rw.rarity || 0);
+    else if (rw.type === 'skin' && !Save.data.skins.includes(rw.id)) Save.data.skins.push(rw.id);
+    Save.save();
+    Ach.check();
+  },
+
+  rewardHTML(rw) {
+    if (rw.type === 'subs') return '<div class="reward">' + this.img('sub') + '+' + rw.n + ' subs</div>';
+    if (rw.type === 'gems') return '<div class="reward">' + this.img('gem') + '+' + rw.n + ' gemas</div>';
+    if (rw.type === 'drop') return '<div class="reward"><img src="' + dropIcon(RARITIES[rw.rarity || 0].color, 48).toDataURL() + '" alt="">Kikin Drop ' + RARITIES[rw.rarity || 0].name + '</div>';
+    const s = SKINS.find((x) => x.id === rw.id);
+    return '<div class="reward" id="rw-skin">¡Skin ' + (s ? s.name : rw.id) + '!</div>';
+  },
+
+  showDrops() {
+    this.drop = null;
+    this.renderDrop();
+    this.show('drops');
+  },
+
+  renderDrop() {
+    const st = this.$('#drop-stage');
+    const left = Save.data.drops.length;
+    this.$('#drops-left').textContent = left + (left === 1 ? ' caja' : ' cajas');
+    st.innerHTML = '';
+    const d = this.drop;
+    if (!d) {
+      if (!left) {
+        st.appendChild(this.el('p', '', 'No tienes Kikin Drops.<br>Consíguelos completando niveles, en el Camino de Trofeos, en el Modo Infinito y con la recompensa diaria.'));
+        return;
+      }
+      const R = RARITIES[Save.data.drops[0]];
+      const cv = dropIcon(R.color, 190);
+      const c = this.el('canvas'); c.width = 190; c.height = 190; c.getContext('2d').drawImage(cv, 0, 0);
+      c.style.setProperty('--glow', R.color);
+      st.appendChild(c);
+      st.appendChild(this.el('div', 'drop-name', '<span style="color:' + R.color + '">' + R.name + '</span>'));
+      st.appendChild(this.el('p', '', 'Toca para empezar a abrirla. ¡Cada toque puede subir su rareza!'));
+      return;
+    }
+    const R = RARITIES[d.rarity];
+    const c = this.el('canvas', d.anim || ''); c.width = 190; c.height = 190;
+    c.getContext('2d').drawImage(dropIcon(R.color, 190), 0, 0);
+    c.style.setProperty('--glow', R.color);
+    st.appendChild(c);
+    st.appendChild(this.el('div', 'drop-name', '<span style="color:' + R.color + '">' + R.name + '</span>'));
+    if (!d.reward) {
+      const dots = this.el('div', 'drop-dots');
+      for (let i = 0; i < 4; i++) dots.appendChild(this.el('i', i < d.taps ? 'on' : ''));
+      st.appendChild(dots);
+      st.appendChild(this.el('p', '', '¡Toca, toca, toca!'));
+    } else {
+      st.insertAdjacentHTML('beforeend', this.rewardHTML(d.reward));
+      if (d.reward.type === 'skin') {
+        const s = SKINS.find((x) => x.id === d.reward.id);
+        const slot = this.$('#rw-skin');
+        if (s && slot) slot.prepend(this.skinPreview(s));
+      }
+      st.appendChild(this.el('p', '', Save.data.drops.length ? 'Toca para abrir la siguiente.' : 'Toca para terminar.'));
+    }
+  },
+
+  tapDrop() {
+    Sound.resume();
+    let d = this.drop;
+    if (!d) {
+      if (!Save.data.drops.length) return;
+      this.drop = d = { rarity: Save.data.drops.shift(), taps: 0, reward: null, anim: '' };
+      Save.save();
+    } else if (d.reward) {
+      this.drop = null;
+      if (!Save.data.drops.length) { this.title(); return; }
+      this.renderDrop();
+      return;
+    }
+    d.taps++;
+    const chance = [0.45, 0.35, 0.25, 0.15][d.rarity] || 0;
+    if (d.rarity < 4 && Math.random() < chance) { d.rarity++; d.anim = 'up'; Sound.play('dropUp'); vibrate(40); }
+    else { d.anim = 'tap'; Sound.play('dropTap'); }
+    if (d.taps >= 4) {
+      d.reward = this.rewardFor(d.rarity);
+      this.giveReward(d.reward);
+      Save.data.stats.dropsOpened++;
+      if (d.rarity === 4) Save.data.stats.legendaries++;
+      Sound.play(d.rarity >= 3 ? 'legendary' : 'dropOpen');
+      Ach.check();
+      Save.save();
+    }
+    this.renderDrop();
+  },
+
+  // ---------- Camino de Trofeos ----------
+  showTrophies() {
+    const list = this.$('#trophy-list');
+    list.innerHTML = '';
+    const tr = Save.data.trophies;
+    this.$('#trophy-count').textContent = tr;
+    let prev = 0;
+    TROPHY_ROAD.forEach((m, i) => {
+      const got = Save.data.trophyClaimed.includes(i);
+      const reached = tr >= m.t;
+      const row = this.el('div', 'troad' + (got ? ' got' : ''));
+      const pr = clamp((tr - prev) / (m.t - prev), 0, 1);
+      row.innerHTML = '<div class="tt">' + this.img('trophy') + m.t + '</div><div class="rw">' + this.rewardHTML(m.r).replace('class="reward"', 'style="display:flex;align-items:center;gap:8px"') + '<div class="bar"><i style="width:' + Math.round(pr * 100) + '%"></i></div></div>';
+      const b = this.el('button', 'btn small' + (reached && !got ? ' primary' : ''), got ? '✓' : reached ? 'RECLAMAR' : 'FALTAN ' + (m.t - tr));
+      b.disabled = got || !reached;
+      b.onclick = () => {
+        Save.data.trophyClaimed.push(i);
+        this.giveReward(m.r);
+        Sound.play('trophy');
+        this.toast('¡RECOMPENSA DE TROFEOS!', m.r.type === 'skin' ? 'Nueva skin' : m.r.type === 'drop' ? 'Kikin Drop' : '+' + m.r.n);
+        this.showTrophies();
+      };
+      row.appendChild(b);
+      list.appendChild(row);
+      prev = m.t;
+    });
+    this.show('trophy');
   },
 
   showAch() {
@@ -297,18 +495,22 @@ const UI = {
       row.appendChild(sw);
       list.appendChild(row);
     };
+    const seg = (label, key, opts, after) => {
+      const row = this.el('div', 'set', '<span>' + label + '</span>');
+      const sg = this.el('div', 'seg');
+      opts.forEach(([v, l]) => {
+        const b = this.el('button', S[key] === v ? 'on' : '', l);
+        b.onclick = () => { S[key] = v; Save.save(); if (after) after(); this.showSettings(); };
+        sg.appendChild(b);
+      });
+      row.appendChild(sg); list.appendChild(row);
+    };
+    seg('Gráficos', 'graphics', [['3d', '2.5D'], ['2d', 'Clásico 2D']], () => applyGraphics());
     toggle('Música', 'music');
     toggle('Efectos de sonido', 'sfx');
     toggle('Vibración', 'vibrate', () => vibrate(60));
     toggle('Temblor de pantalla', 'shake');
-    const seg = this.el('div', 'set', '<span>Controles táctiles</span>');
-    const sg = this.el('div', 'seg');
-    [['auto', 'Auto'], ['on', 'Siempre'], ['off', 'Nunca']].forEach(([v, l]) => {
-      const b = this.el('button', S.controls === v ? 'on' : '', l);
-      b.onclick = () => { S.controls = v; Save.save(); this.showSettings(); };
-      sg.appendChild(b);
-    });
-    seg.appendChild(sg); list.appendChild(seg);
+    seg('Controles táctiles', 'controls', [['auto', 'Auto'], ['on', 'Siempre'], ['off', 'Nunca']]);
     const range = (label, key, min, max, step) => {
       const row = this.el('div', 'set', '<span>' + label + '</span>');
       const r = this.el('input');
@@ -328,21 +530,22 @@ const UI = {
     rb.onclick = () => this.confirmReset();
     rs.appendChild(rb); list.appendChild(rs);
     list.appendChild(this.el('div', 'help',
-      '<b>Teclado:</b> ← → o A/D moverse · Espacio/W saltar · Shift/X dash · ↓/S golpe al suelo (y bajar de plataformas) · J/C láser · Esc pausa. ' +
-      '<b>Mando:</b> compatible (A saltar, B dash, X láser). ' +
-      '<b>Partida:</b> se guarda sola en este dispositivo. ' +
+      '<b>Teclado:</b> ← → o A/D moverse · Espacio/W saltar · J/C/F atacar · Q/E/V SÚPER · Shift/X dash · ↓/S golpe al suelo (y bajar de plataformas) · Esc pausa. ' +
+      '<b>Mando:</b> A saltar, X atacar, Y/LB súper, B dash. ' +
+      '<b>Combate:</b> tienes 3 disparos que se recargan solos. Al golpear enemigos se llena el SÚPER. ' +
+      '<b>Gráficos:</b> si el juego va lento en tu móvil, elige «Clásico 2D». ' +
       'Juego fan hecho para el canal de YouTube <b>@KikinJuega_YT</b>.'));
     this.show('settings');
   },
 
   confirmReset() {
     const p = this.$('#confirm-panel');
-    p.innerHTML = '<h2>¿BORRAR TODO?</h2><p>Perderás niveles, subs, skins y logros. No se puede deshacer.</p>';
+    p.innerHTML = '<h2>¿BORRAR TODO?</h2><p>Perderás niveles, subs, gemas, skins, trofeos y logros. No se puede deshacer.</p>';
     const row = this.el('div', 'row');
     const no = this.el('button', 'btn', 'CANCELAR');
     const yes = this.el('button', 'btn primary', 'SÍ, BORRAR');
     no.onclick = () => this.showSettings();
-    yes.onclick = () => { Save.reset(); this.applyControls(); Sound.applySettings(); this.toast('Progreso borrado', 'Empiezas de cero'); this.title(); };
+    yes.onclick = () => { Save.reset(); this.applyControls(); Sound.applySettings(); applyGraphics(); this.toast('Progreso borrado', 'Empiezas de cero'); this.title(); };
     row.appendChild(no); row.appendChild(yes); p.appendChild(row);
     this.show('confirm');
   },
@@ -374,14 +577,23 @@ const UI = {
     });
   },
 
+  rewardsLine(r) {
+    let h = '';
+    if (r.trophies) h += '<div class="reward">' + this.img('trophy') + '+' + r.trophies + ' trofeos</div>';
+    for (const d of r.drops || []) h += this.rewardHTML({ type: 'drop', rarity: d });
+    return h ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' + h + '</div>' : '';
+  },
+
   showComplete(r) {
     const p = this.$('#done-panel');
     const states = r.run.diamonds.map((d, i) => (d ? 2 : r.info.diamonds[i] ? 1 : 0));
     const next = Game.levelIndex + 1 < LEVELS.length ? Game.levelIndex + 1 : -1;
     p.innerHTML = '<h2>¡NIVEL COMPLETADO!</h2><p>' + r.def.id + ' · ' + r.def.name + '</p>' +
-      '<div class="big-dias">' + this.diaImgs(states) + '</div>' +
+      (r.def.boss ? '' : '<div class="big-dias">' + this.diaImgs(states) + '</div>') +
       '<div class="stats"><span>Subs conseguidos</span><b>+' + r.run.subs + '</b><span>Tiempo</span><b>' + fmtTime(r.time) + '</b>' +
-      '<span>Enemigos</span><b>' + r.run.kills + '</b><span>Caídas</span><b>' + r.run.deaths + '</b></div>' +
+      '<span>Enemigos</span><b>' + r.run.kills + '</b><span>Caídas</span><b>' + r.run.deaths + '</b>' +
+      (r.run.gems ? '<span>Gemas</span><b>+' + r.run.gems + '</b>' : '') + '</div>' +
+      this.rewardsLine(r) +
       (r.record ? '<span class="badge gold">¡NUEVO RÉCORD!</span>' : '') +
       (r.run.damage === 0 ? '<span class="badge">¡SIN DAÑO!</span>' : '');
     const row = this.el('div', 'row');
@@ -401,11 +613,12 @@ const UI = {
 
   showEnding(r) {
     const p = this.$('#done-panel');
-    p.innerHTML = '<h2>¡SOBREVIVISTE A VERITY!</h2>' +
-      '<p>Kikin escapó de la mansión y el canal llegó a los mil suscriptores.<br>¡Gracias por jugar!</p>' +
-      '<div class="stats"><span>Tiempo del jefe</span><b>' + fmtTime(r.time) + '</b><span>Diamantes totales</span><b>' + Save.diamondCount() + '/' + TOTAL_DIAMONDS + '</b></div>' +
-      '<span class="badge gold">SKIN «KIKIN VERITY» DESBLOQUEADA</span>' +
-      '<p>Sigue jugando en el Modo Infinito o busca los diamantes que te faltan.</p>';
+    p.innerHTML = '<h2>¡CAMPEÓN DE LA ARENA!</h2>' +
+      '<p>Kikin sobrevivió a Verity, al Yeti Gigante y al Mega Robot.<br>¡El canal ya pasó de los mil suscriptores! ¡Gracias por jugar!</p>' +
+      '<div class="stats"><span>Tiempo del jefe</span><b>' + fmtTime(r.time) + '</b><span>Diamantes totales</span><b>' + Save.diamondCount() + '/' + TOTAL_DIAMONDS + '</b><span>Trofeos</span><b>' + Save.data.trophies + '</b></div>' +
+      this.rewardsLine(r) +
+      '<span class="badge gold">SKIN «KIKIN ROBOT» DESBLOQUEADA</span>' +
+      '<p>Sigue jugando en el Modo Infinito, abre tus Kikin Drops o busca los diamantes que te faltan.</p>';
     const row = this.el('div', 'row');
     const menu = this.el('button', 'btn', 'MENÚ');
     menu.onclick = () => this.title();
@@ -420,6 +633,7 @@ const UI = {
     const p = this.$('#done-panel');
     p.innerHTML = '<h2>' + (r.caught ? '¡VERITY TE ATRAPÓ!' : '¡FIN DE LA CARRERA!') + '</h2>' +
       '<div class="stats"><span>Distancia</span><b>' + r.dist + ' m</b><span>Subs conseguidos</span><b>+' + r.subs + '</b><span>Récord</span><b>' + r.best + ' m</b></div>' +
+      this.rewardsLine(r) +
       (r.newBest ? '<span class="badge gold">¡NUEVO RÉCORD!</span>' : '');
     const row = this.el('div', 'row');
     const menu = this.el('button', 'btn', 'MENÚ');
@@ -462,7 +676,7 @@ const UI = {
 
   applyControls() {
     const S = Save.data.settings;
-    const base = Math.min(window.innerHeight * 0.17, 84);
+    const base = Math.min(window.innerHeight * 0.16, 80);
     document.documentElement.style.setProperty('--tb', Math.round(base * S.ctrlScale) + 'px');
     document.documentElement.style.setProperty('--ta', S.ctrlAlpha);
     this.syncHud();
@@ -478,12 +692,12 @@ const UI = {
   syncTouch() {
     if (Game.state !== 'play' || !Game.player) return;
     const p = Game.player;
-    const st = (Game.has('dash') ? 'd' : '') + (Game.has('pound') ? 'p' : '') + (p.power && p.power.type === 'laser' ? 'l' : '');
+    const st = (Game.has('dash') ? 'd' : '') + (Game.has('pound') ? 'p' : '') + (p.superCharge >= 1 ? 's' : '');
     if (st === this.touchState) return;
     this.touchState = st;
     this.$('.tb[data-act=dash]').classList.toggle('hide', !Game.has('dash'));
     this.$('.tb[data-act=down]').classList.toggle('hide', !Game.has('pound'));
-    this.$('.tb[data-act=fire]').classList.toggle('hide', !(p.power && p.power.type === 'laser'));
+    this.$('.tb[data-act=super]').classList.toggle('ready', p.superCharge >= 1);
   },
 
   initTouch() {
