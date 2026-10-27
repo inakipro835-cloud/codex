@@ -305,6 +305,13 @@ Object.assign(Game, {
     };
     g.imageSmoothingEnabled = false;
     const L = 10 * u;
+    // Fondo suave detrás de los marcadores para que se lean sobre cielos claros.
+    const panel = (x, y, w, h) => {
+      g.fillStyle = 'rgba(0,0,0,0.32)'; g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, w, h, 6 * u); else g.rect(x, y, w, h);
+      g.fill();
+    };
+    panel(L - 5 * u, 4 * u, Math.max(98 * u, (p.maxHp * 11 + (p.shield ? 12 : 0) + (p.cubes ? 26 : 0) + 6) * u), (p.power || this.keys > 0 ? 60 : 44) * u);
     for (let i = 0; i < p.maxHp; i++) g.drawImage(i < p.hp ? ICONS.heart : ICONS.heartEmpty, L + i * 11 * u, 8 * u, 9 * u, 9 * u);
     let hx = L + p.maxHp * 11 * u + 2 * u;
     if (p.shield) { g.drawImage(ICONS.shield, hx, 7.5 * u, 9 * u, 10 * u); hx += 12 * u; }
@@ -339,7 +346,7 @@ Object.assign(Game, {
         }
         g.globalAlpha = 1;
       }
-      text(this.def.id + ' · ' + fmtTime(this.run.frames), cx, this.def.boss ? 12 * u : 23 * u, 7.5 * u, '#dddddd', 'center');
+      text(this.def.id + ' · ' + fmtTime(this.run.frames), cx, this.def.boss ? 12 * u : 24 * u, 9 * u, '#ffffff', 'center');
       if (this.gemGoal) {
         g.drawImage(ICONS.gem, cx - 22 * u, 31 * u, 12 * u, 12 * u);
         text(this.run.gems + ' / ' + this.gemGoal, cx - 6 * u, 37 * u, 11 * u, this.portalOpen ? '#7dff8a' : '#e0b0ff');
@@ -412,8 +419,8 @@ Object.assign(Game, {
     g.beginPath();
     if (g.roundRect) g.roundRect(bx, by, bw, bh, 6 * u); else g.rect(bx, by, bw, bh);
     g.fill(); g.stroke();
-    if (!this._hamsterIcon) this._hamsterIcon = hamsterCanvas(64, true);
-    g.drawImage(this._hamsterIcon, bx + pad, by + bh / 2 - av / 2, av, av);
+    if (this._faceSkin !== this.skin) { this._faceIcon = eleFace(this.skin, 36); this._faceSkin = this.skin; }
+    g.drawImage(this._faceIcon, bx + pad, by + bh / 2 - av / 2, av, av);
     g.fillStyle = '#ffffff'; g.textAlign = 'left'; g.textBaseline = 'middle';
     lines.forEach((ln, i) => g.fillText(ln, bx + pad * 2 + av, by + pad + size * 0.65 + i * size * 1.3 + (bh - pad * 2 - lines.length * size * 1.3) / 2));
   },

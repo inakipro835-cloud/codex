@@ -28,7 +28,8 @@ const R3D = {
     } catch (e) { return false; }
     this.renderer = r;
     this.canvas = canvas;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    this.quality = 0;
+    this.applyQuality();
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(32, 2, 0.5, 300);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 2);
@@ -77,6 +78,12 @@ const R3D = {
     this.glassMat = new THREE.MeshLambertMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.35, depthWrite: false });
     this.ok = true;
     return true;
+  },
+
+  // Calidad: 0 alta, 1 media, 2 baja (resolución de la vista 2.5D).
+  applyQuality() {
+    if (!this.renderer) return;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, [1.25, 1, 0.72][this.quality]));
   },
 
   resize(cssW, cssH, overlayW, overlayH) {
@@ -687,7 +694,8 @@ const R3D = {
     v.inner.position.y = bob;
     if (v.trunk) {
       // La trompa se balancea y sube al saltar; las orejas aletean al correr.
-      v.trunk.rotation.x = lerp(v.trunk.rotation.x, (o.air ? -1.1 : -0.35) + Math.sin(t * 0.07) * 0.12, 0.2);
+      const up = o.trumpet ? -2.5 + Math.sin(t * 0.9) * 0.15 : o.air ? -1.1 : -0.35;
+      v.trunk.rotation.x = lerp(v.trunk.rotation.x, up + Math.sin(t * 0.07) * 0.12, o.trumpet ? 0.35 : 0.2);
       v.trunk.rotation.z = Math.sin(t * 0.05) * 0.1;
       const flap = moving || o.air ? Math.sin(t * 0.35) * 0.25 : Math.sin(t * 0.04) * 0.06;
       v.earL.rotation.y = -0.45 - flap; v.earR.rotation.y = 0.45 + flap;
@@ -765,12 +773,14 @@ const R3D = {
         this.place(v.root, p);
         const pose = p.pose();
         this.face(v, p.facing, p.wallDir ? 0.1 : 0.55);
-        this.animHumanoid(v, p, { air: !p.onGround && pose !== 'pound' && pose !== 'dash', pose: pose === 'idle0' || pose === 'idle1' ? '' : pose.replace(/\d/, ''), shoot: p.shootAnim > 0 });
+        this.animHumanoid(v, p, { air: !p.onGround && pose !== 'pound' && pose !== 'dash', pose: pose === 'idle0' || pose === 'idle1' ? '' : pose.replace(/\d/, ''), shoot: p.shootAnim > 0, trumpet: p.trumpetT > 0 });
         const blink = p.invuln > 0 && !p.dead && Math.floor(p.invuln / 4) % 2 === 0;
         v.root.visible = !blink;
         const op = p.hidden ? 0.4 : Game.skin === 'fantasma' ? 0.62 : 1;
         for (const m of v.mats.all) { m.transparent = op < 1; m.opacity = op; }
         if (Game.skin === 'arcoiris') for (const m of v.mats.all) m.color.setHSL((Game.frame * 0.01) % 1, 0.8, 0.75);
+        const q = p.squash || 0;
+        v.inner.scale.set(1 + q * 0.6, 1 - q, 1 + q * 0.6);
         if (p.dead) { v.inner.rotation.z += 0.25; v.root.position.y += 0.2; }
         else v.inner.rotation.z = 0;
         if (p.exiting) { const k = Math.max(0.01, 1 - p.exiting / 50); v.root.scale.setScalar(k); v.yaw.rotation.y += p.exiting * 0.2; } else v.root.scale.setScalar(1);
@@ -1581,11 +1591,12 @@ const R3D = {
   },
 
   // Foto 3D de una skin para la tienda.
-  snapshot(skinId) {
+  snapshot(skinId, scale) {
     if (!this.ok) return null;
     this._snaps = this._snaps || {};
-    if (this._snaps[skinId]) return this._snaps[skinId];
-    const W = 96, H = 128;
+    const key = skinId + 'x' + (scale || 1);
+    if (this._snaps[key]) return this._snaps[key];
+    const W = 96 * (scale || 1), H = 128 * (scale || 1);
     const rt = new THREE.WebGLRenderTarget(W, H);
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 2.4));
@@ -1593,7 +1604,7 @@ const R3D = {
     const v = this.humanoid('skin_' + skinId, SKIN_PAL[skinId] || SKIN_PAL.clasico, 0, true);
     v.yaw.rotation.y = 0.55;
     v.armR.rotation.x = -0.4; v.legL.rotation.x = 0.3; v.legR.rotation.x = -0.3;
-    if (skinId === 'arcoiris') for (const m of v.mats.all) m.color.setHSL(0.3, 0.8, 0.75);
+    if (skinId === 'arcoiris') for (const m of v.mats.all) m.color.setRGB(1, 1, 1);
     scene.add(v.root);
     const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 50);
     cam.position.set(0, 1.0, 3.6); cam.lookAt(0, 0.78, 0);
@@ -1609,7 +1620,7 @@ const R3D = {
     const img = g.createImageData(W, H);
     for (let y = 0; y < H; y++) img.data.set(buf.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4);
     g.putImageData(img, 0, 0);
-    this._snaps[skinId] = c;
+    this._snaps[key] = c;
     return c;
   },
 };

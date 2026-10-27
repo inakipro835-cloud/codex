@@ -38,6 +38,7 @@ const ACHIEVEMENTS = [
   { id: 'cofres10', name: 'Saqueador de cofres', desc: 'Abre 10 cofres.', goal: 10, stat: 'chests', reward: 40 },
   { id: 'notas', name: 'Investigador de Verity', desc: 'Encuentra las 9 notas del diario de Verity.', reward: 150 },
   { id: 'pin', name: '¡GG!', desc: 'Usa un pin, como en Brawl Stars.', reward: 10 },
+  { id: 'trompeta', name: '¡Trompetazo!', desc: 'Toca a Kikin el elefante en el menú 10 veces.', goal: 10, stat: 'trumpets', reward: 15 },
   { id: 'estelar5', name: 'Jugador Estelar', desc: 'Consigue 5 veces el título de Jugador Estelar.', goal: 5, stat: 'starPlayer', reward: 60 },
 ];
 
@@ -116,6 +117,14 @@ const UI = {
     for (const k of ['sub', 'diamond', 'heart', 'key', 'laser', 'gem', 'cube', 'trophy']) this.icons[k] = ICONS[k].toDataURL();
     document.querySelectorAll('img[data-icon]').forEach((img) => { img.src = this.icons[img.dataset.icon]; });
     this.$('#logo-avatar').getContext('2d').drawImage(hamsterCanvas(128, true), 0, 0);
+    // Kikin el elefante en el título: tócalo y suelta un trompetazo.
+    const mascot = this.$('#mascot');
+    mascot.addEventListener('click', () => {
+      Sound.resume(); Sound.play('trumpet'); vibrate(30);
+      Save.data.stats.trumpets++; Ach.check(); Save.save();
+      mascot.classList.remove('hop'); void mascot.offsetWidth; mascot.classList.add('hop');
+    });
+    mascot.addEventListener('animationend', () => mascot.classList.remove('hop'));
 
     document.addEventListener('click', (e) => {
       const b = e.target.closest('[data-ui]');
@@ -170,12 +179,15 @@ const UI = {
   show(id) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === 'scr-' + id));
     this.cur = id;
+    // Con un panel abierto, los avisos salen abajo para no tapar el título.
+    this.$('#toasts').classList.toggle('low', ['done', 'popup', 'confirm', 'pause'].includes(id));
     this.syncHud();
   },
 
   hideScreens() {
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('on'));
     this.cur = null;
+    this.$('#toasts').classList.remove('low');
     this.syncHud();
   },
 
@@ -193,10 +205,34 @@ const UI = {
     b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
   },
 
+  drawMascot() {
+    const cv = this.$('#mascot'), g = cv.getContext('2d');
+    if (this.mascotSkin === Save.data.skin && this.mascotMode === R3D.ok) return;
+    this.mascotSkin = Save.data.skin; this.mascotMode = R3D.ok;
+    g.clearRect(0, 0, cv.width, cv.height);
+    const snap = R3D.ok ? R3D.snapshot(Save.data.skin, 3) : null;
+    cv.classList.toggle('pixel', !snap);
+    if (snap) {
+      // Recorta los bordes vacíos para que el elefante llene el lienzo.
+      const d = snap.getContext('2d').getImageData(0, 0, snap.width, snap.height).data;
+      let x0 = snap.width, y0 = snap.height, x1 = 0, y1 = 0;
+      for (let y = 0; y < snap.height; y++) for (let x = 0; x < snap.width; x++) {
+        if (d[(y * snap.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 <= x0) return;
+      const sw = x1 - x0 + 1, sh = y1 - y0 + 1, k = Math.min(cv.width / sw, cv.height / sh);
+      g.drawImage(snap, x0, y0, sw, sh, (cv.width - sw * k) / 2, cv.height - sh * k, sw * k, sh * k);
+      return;
+    }
+    g.imageSmoothingEnabled = false;
+    g.drawImage(skinFrames(Save.data.skin).idle0, 0, 0, 16, 24, 16, 16, 160, 240);
+  },
+
   title() {
     Save.save();
     Game.toMenu();
     this.refreshWallet();
+    this.drawMascot();
     this.$('#splash').textContent = choice(SPLASHES);
     this.show('title');
     const r = this.claimDaily();
@@ -262,7 +298,9 @@ const UI = {
     const list = this.$('#lv-list');
     list.innerHTML = '';
     for (const w of [1, 2, 3, 4, 5, 6]) {
-      const sec = this.el('div', 'world', '<h3>Mundo ' + w + ' · ' + WORLD_INFO[w].name + '</h3>');
+      const lvs = LEVELS.filter((L) => L.world === w && !L.boss);
+      const got = lvs.reduce((n, L) => n + ((Save.data.levels[L.id] || {}).diamonds || []).filter(Boolean).length, 0);
+      const sec = this.el('div', 'world', '<h3>Mundo ' + w + ' · ' + WORLD_INFO[w].name + '<span class="wprog">' + this.img('diamond') + got + '/' + lvs.length * 3 + '</span></h3>');
       const cards = this.el('div', 'cards');
       LEVELS.forEach((L, i) => {
         if (L.world !== w) return;
@@ -522,6 +560,7 @@ const UI = {
       row.appendChild(sg); list.appendChild(row);
     };
     seg('Gráficos', 'graphics', [['3d', '2.5D'], ['2d', 'Clásico 2D']], () => applyGraphics());
+    if (S.graphics !== '2d') seg('Calidad 2.5D', 'quality', [['auto', 'Auto'], ['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']], () => applyGraphics());
     toggle('Música', 'music');
     toggle('Efectos de sonido', 'sfx');
     toggle('Vibración', 'vibrate', () => vibrate(60));
@@ -549,7 +588,7 @@ const UI = {
       '<b>Teclado:</b> ← → o A/D moverse · Espacio/W saltar · J/C/F atacar · Q/E/V SÚPER · Shift/X dash · ↓/S golpe al suelo (y bajar de plataformas) · G/T pin · Esc pausa. ' +
       '<b>Mando:</b> A saltar, X atacar, Y/LB súper, B dash. ' +
       '<b>Combate:</b> tienes 3 disparos que se recargan solos. Al golpear enemigos se llena el SÚPER. ' +
-      '<b>Gráficos:</b> si el juego va lento en tu móvil, elige «Clásico 2D». ' +
+      '<b>Gráficos:</b> en «Auto» la calidad baja sola si el móvil va lento; si aun así va a tirones, elige «Clásico 2D». ' +
       'Juego fan hecho para el canal de YouTube <b>@KikinJuega_YT</b>.'));
     list.appendChild(this.el('div', 'refs',
       '<b>Referencias y homenajes:</b> ' +
@@ -625,10 +664,11 @@ const UI = {
     });
   },
 
-  rewardsLine(r) {
+  rewardsLine(r, column) {
     let h = '';
     if (r.trophies) h += '<div class="reward">' + this.img('trophy') + '+' + r.trophies + ' trofeos</div>';
     for (const d of r.drops || []) h += this.rewardHTML({ type: 'drop', rarity: d });
+    if (column) return '<div class="rewards">' + (h || '<span class="none">Esta vez no hay premios extra. ¡Busca los diamantes!</span>') + '</div>';
     return h ? '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' + h + '</div>' : '';
   },
 
@@ -636,15 +676,18 @@ const UI = {
     const p = this.$('#done-panel');
     const states = r.run.diamonds.map((d, i) => (d ? 2 : r.info.diamonds[i] ? 1 : 0));
     const next = Game.levelIndex + 1 < LEVELS.length ? Game.levelIndex + 1 : -1;
+    const badges = (r.star ? '<span class="badge gold">★ JUGADOR ESTELAR ★ +5</span>' : '') +
+      (r.record ? '<span class="badge gold">¡NUEVO RÉCORD!</span>' : '') +
+      (r.run.damage === 0 ? '<span class="badge">¡SIN DAÑO!</span>' : '');
+    p.classList.add('wide');
     p.innerHTML = '<h2>¡VICTORIA!</h2><p>Nivel completado · ' + r.def.id + ' · ' + r.def.name + '</p>' +
-      (r.star ? '<span class="badge gold">★ JUGADOR ESTELAR ★ +5 trofeos</span>' : '') +
+      (badges ? '<div class="badges">' + badges + '</div>' : '') +
+      '<div class="done-grid"><div class="done-col">' +
       (r.def.boss ? '' : '<div class="big-dias">' + this.diaImgs(states) + '</div>') +
       '<div class="stats"><span>Subs conseguidos</span><b>+' + r.run.subs + '</b><span>Tiempo</span><b>' + fmtTime(r.time) + '</b>' +
       '<span>Enemigos</span><b>' + r.run.kills + '</b><span>Caídas</span><b>' + r.run.deaths + '</b>' +
-      (r.run.gems ? '<span>Gemas</span><b>+' + r.run.gems + '</b>' : '') + '</div>' +
-      this.rewardsLine(r) +
-      (r.record ? '<span class="badge gold">¡NUEVO RÉCORD!</span>' : '') +
-      (r.run.damage === 0 ? '<span class="badge">¡SIN DAÑO!</span>' : '');
+      (r.run.gems ? '<span>Gemas</span><b>+' + r.run.gems + '</b>' : '') + '</div></div>' +
+      '<div class="done-col">' + this.rewardsLine(r, true) + '</div></div>';
     const row = this.el('div', 'row');
     const menu = this.el('button', 'btn', 'MENÚ');
     menu.onclick = () => this.title();
@@ -662,6 +705,7 @@ const UI = {
 
   showEnding(r) {
     const p = this.$('#done-panel');
+    p.classList.remove('wide');
     p.innerHTML = '<h2>¡CAMPEÓN DE LA ARENA!</h2>' +
       '<p>Kikin sobrevivió a Verity, al Yeti Gigante y al Mega Robot.<br>¡El canal ya pasó de los mil suscriptores! ¡Gracias por jugar!</p>' +
       '<div class="stats"><span>Tiempo del jefe</span><b>' + fmtTime(r.time) + '</b><span>Diamantes totales</span><b>' + Save.diamondCount() + '/' + TOTAL_DIAMONDS + '</b><span>Trofeos</span><b>' + Save.data.trophies + '</b></div>' +
@@ -681,6 +725,7 @@ const UI = {
 
   showEndlessOver(r) {
     const p = this.$('#done-panel');
+    p.classList.remove('wide');
     p.innerHTML = '<h2>' + (r.caught ? '¡VERITY TE ATRAPÓ!' : '¡FIN DE LA CARRERA!') + '</h2>' +
       '<div class="stats"><span>Distancia</span><b>' + r.dist + ' m</b><span>Subs conseguidos</span><b>+' + r.subs + '</b><span>Récord</span><b>' + r.best + ' m</b></div>' +
       this.rewardsLine(r) +

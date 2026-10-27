@@ -10,7 +10,7 @@ El protagonista es **Kikin, un elefante** de bloques con orejas grandes, trompa 
 - **En el navegador (HTML):** abre `dist/kikinjuega.html` en el móvil (en horizontal) o en el PC.
   Es un solo archivo y funciona sin internet.
 - **En Android (APK):** copia `dist/KikinJuega.apk` al móvil e instálalo
-  (Android te pedirá permitir "instalar apps de origen desconocido"). La versión 2.2 se instala
+  (Android te pedirá permitir "instalar apps de origen desconocido"). La versión 2.3 se instala
   encima de las anteriores sin perder la partida.
 
 ### Controles
@@ -30,7 +30,9 @@ El protagonista es **Kikin, un elefante** de bloques con orejas grandes, trompa 
 
 - **Gráficos 2.5D:** el mundo está hecho de bloques 3D con profundidad, sombras, luces de antorcha
   y fondos con paisaje. Los personajes son modelos 3D de bloques (estilo Minecraft) animados;
-  Kikin el elefante mueve la trompa y aletea las orejas al correr y saltar.
+  Kikin el elefante mueve la trompa y aletea las orejas al correr y saltar, se aplasta al
+  caer y levanta la trompa con un **trompetazo** al usar el Súper o al ganar.
+  En *Ajustes → Calidad 2.5D* está en «Auto»: si el móvil va lento, baja la resolución sola.
   En *Ajustes → Gráficos* se puede cambiar a "Clásico 2D" si el móvil va lento.
 - **18 niveles en 6 mundos**, cada uno con algo distinto:
   1. Pradera Pixel (con un nivel con lluvia)
@@ -50,7 +52,7 @@ El protagonista es **Kikin, un elefante** de bloques con orejas grandes, trompa 
 - **Habilidades que se desbloquean:** doble salto, dash, salto en pared y golpe al suelo.
 - **Modo Infinito:** el mundo se genera solo y pasa por los 6 temas mientras huyes de Verity.
 - **16 skins de elefante** (9 normales con Kikin Minero, 6 de la Arena y Kikin Verity): zombi, ninja,
-  fantasma, de oro, de diamante, rosa arcoíris, vaquero, luchador, cactus, robot... **38 logros**,
+  fantasma, de oro, de diamante, rosa arcoíris, vaquero, luchador, cactus, robot... **39 logros**,
   recompensa diaria, 3 diamantes escondidos por nivel y récords de tiempo.
 - **Referencias y homenajes:**
   - *Minecraft:* bloques de **TNT** que explotan en cadena (rómpelos con un disparo o desde abajo),
@@ -63,6 +65,10 @@ El protagonista es **Kikin, un elefante** de bloques con orejas grandes, trompa 
     "¡VICTORIA!", el premio **Jugador Estelar** (+5 trofeos si no te dan o coges todos los
     diamantes) y carteles que hablan de Atrapagemas, Supervivencia y las peleas de jefe.
   - En *Ajustes* hay una sección de **Referencias** con los créditos de cada juego.
+- **Menú con Kikin:** el elefante aparece en el título con la skin que llevas puesta. Tócalo
+  y suelta un trompetazo.
+- **Pensado para el móvil:** los botones táctiles no tapan al personaje, la trompa aspira los
+  subs que pasan cerca, y la pantalla de victoria cabe entera en horizontal.
 - Música y efectos chiptune generados en el propio juego, vibración, y la partida se guarda sola.
 
 ## Estructura
@@ -83,7 +89,7 @@ dist/                    Juego listo: HTML, APK e icono
 
 ```bash
 python3 tools/build_web.py     # genera dist/kikinjuega.html
-android/build-apk.sh 4 2.2     # genera dist/KikinJuega.apk (versionCode, versionName)
+android/build-apk.sh 5 2.3     # genera dist/KikinJuega.apk (versionCode, versionName)
 ```
 
 `build-apk.sh` no necesita Android Studio: solo Java 11+, Python 3, `curl`, `unzip` y `zip`.

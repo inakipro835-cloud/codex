@@ -134,6 +134,32 @@ const Sound = (() => {
     page() { noise(0.15, 0.2, 'highpass', 3000); tone('sine', 880, 1100, 0.2, 0.15, 0.05); },
     pin() { tone('square', 988, 1319, 0.08, 0.2); tone('square', 1568, 1568, 0.08, 0.15, 0.08); },
     trophy() { [659, 880, 1109, 1319].forEach((f, i) => tone('triangle', f, f, 0.14, 0.3, i * 0.07)); },
+    // Trompetazo de elefante: sierra con vibrato filtrada como una trompa.
+    trumpet() {
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const f = ctx.createBiquadFilter(), g = ctx.createGain();
+      f.type = 'bandpass'; f.frequency.value = 1250; f.Q.value = 1.4;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.55, t + 0.05);
+      g.gain.setValueAtTime(0.48, t + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+      f.connect(g); g.connect(sfxBus);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = 7; lg.gain.value = 16; lfo.connect(lg);
+      for (const [type, det] of [['sawtooth', 1], ['square', 1.012]]) {
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.setValueAtTime(320 * det, t);
+        o.frequency.linearRampToValueAtTime(640 * det, t + 0.12);
+        o.frequency.linearRampToValueAtTime(580 * det, t + 0.55);
+        o.frequency.exponentialRampToValueAtTime(300 * det, t + 0.85);
+        lg.connect(o.frequency);
+        o.connect(f); o.start(t); o.stop(t + 0.9);
+      }
+      lfo.start(t); lfo.stop(t + 0.9);
+      noise(0.22, 0.1, 'bandpass', 900, 0.01);
+    },
     thunder() { noise(1.6, 0.45, 'lowpass', 500, 0, null, 60); noise(0.3, 0.25, 'highpass', 2000); },
   };
 

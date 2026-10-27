@@ -238,6 +238,16 @@ function skinFrames(id) {
   return out;
 }
 
+// Cara de Kikin el elefante en un círculo (carteles y título).
+function eleFace(id, size) {
+  const [c, g] = mkCanvas(size, size);
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#16301c'; g.beginPath(); g.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2); g.fill();
+  const k = size / 18;
+  g.drawImage(skinFrames(id).idle0, 0, 0, 16, 11, size / 2 - 8 * k, size / 2 - 5.2 * k, 16 * k, 11 * k);
+  return c;
+}
+
 // ---------- Enemigos ----------
 const _spr = {};
 function sprite(key, w, h, fn) {

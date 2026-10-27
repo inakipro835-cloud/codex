@@ -72,8 +72,8 @@ const Save = {
       skins: ['clasico'],
       skin: 'clasico',
       ach: {},
-      stats: { stomps: 0, kills: 0, laserKills: 0, shotKills: 0, deaths: 0, jumps: 0, dashes: 0, playFrames: 0, bossWins: 0, supers: 0, gemsTotal: 0, dropsOpened: 0, bushKills: 0, legendaries: 0, chests: 0, tnt: 0, starPlayer: 0, pins: 0 },
-      settings: { music: true, sfx: true, vibrate: true, shake: true, controls: 'auto', ctrlScale: 1, ctrlAlpha: 0.6, graphics: '3d' },
+      stats: { stomps: 0, kills: 0, laserKills: 0, shotKills: 0, deaths: 0, jumps: 0, dashes: 0, playFrames: 0, bossWins: 0, supers: 0, gemsTotal: 0, dropsOpened: 0, bushKills: 0, legendaries: 0, chests: 0, tnt: 0, starPlayer: 0, pins: 0, trumpets: 0 },
+      settings: { music: true, sfx: true, vibrate: true, shake: true, controls: 'auto', ctrlScale: 1, ctrlAlpha: 0.6, graphics: '3d', quality: 'auto' },
       gems: 0,               // gemas (moneda especial)
       trophies: 0,
       trophyClaimed: [],

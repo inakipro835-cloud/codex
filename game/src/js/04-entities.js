@@ -96,6 +96,8 @@ class Player {
     if (this.dashCD > 0) this.dashCD--;
     if (this.dropT > 0) this.dropT--;
     if (this.shootAnim > 0) this.shootAnim--;
+    if (this.trumpetT > 0) this.trumpetT--;
+    this.squash = (this.squash || 0) * 0.78;
     if (this.cactusCD > 0) this.cactusCD--;
     if (this.power && this.power.max && --this.power.time <= 0) this.power = null;
     this.inSand = tileIn(this, L, T.QSAND);
@@ -189,6 +191,7 @@ class Player {
         Sound.play('snow'); G.burst(this.cx, this.y + this.h, 5, '#d8b070', 1.2);
       } else if (this.coyote > 0) {
         this.vy = turbo ? -8.2 : -7.6; this.coyote = 0; this.jumpBuf = 0; this.onGround = false;
+        this.squash = -0.22;
         Sound.play('jump'); Save.data.stats.jumps++;
         G.dust(this.cx, this.y + this.h);
       } else if (wallSide) {
@@ -197,7 +200,7 @@ class Player {
         Sound.play('walljump');
         G.burst(wallSide > 0 ? this.x + this.w : this.x, this.cy, 5, '#dddddd', 1.2);
       } else if (this.airJumps > 0) {
-        this.airJumps--; this.vy = -6.6; this.jumpBuf = 0;
+        this.airJumps--; this.vy = -6.6; this.jumpBuf = 0; this.squash = -0.18;
         Sound.play('djump');
         G.ring(this.cx, this.y + this.h, '#9ae8ff');
       }
@@ -223,7 +226,7 @@ class Player {
         if (G.breakRow(this.x - 8, this.x + this.w + 8, row)) {
           this.onGround = false; this.vy = 6;
         } else {
-          this.pounding = false;
+          this.pounding = false; this.squash = 0.4;
           G.shake(5); Sound.play('pound'); vibrate(40);
           G.shockwave(this.cx, this.y + this.h);
         }
@@ -231,6 +234,7 @@ class Player {
         G.dust(this.cx - 4, this.y + this.h); G.dust(this.cx + 4, this.y + this.h);
         Sound.play('land');
       }
+      if (!wasPound && fallSpeed > 2.5) this.squash = Math.max(this.squash, Math.min(0.3, fallSpeed * 0.035));
       if (this.onGround && (this.groundTile === T.SLIME || this.groundTile === T.PAD)) {
         const pad = this.groundTile === T.PAD;
         this.vy = pad ? -13.5 : wasPound ? -13 : Input.down('jump') ? -12 : -10.5;
@@ -307,10 +311,10 @@ class Player {
       const k = Math.max(0, 1 - this.exiting / 50);
       ctx.translate(sx + 8, sy + 12); ctx.rotate(this.exiting * 0.25); ctx.scale(k, k); ctx.translate(-8, -12);
       ctx.drawImage(img, 0, 0);
-    } else if (this.facing < 0) {
-      ctx.translate(sx + 16, sy); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0);
     } else {
-      ctx.drawImage(img, sx, sy);
+      const q = this.squash || 0;
+      ctx.translate(sx + 8, sy + 24); ctx.scale((1 + q * 0.6) * (this.facing < 0 ? -1 : 1), 1 - q);
+      ctx.drawImage(img, -8, -24);
     }
     ctx.restore();
     if (this.shield && !this.exiting) {
@@ -336,6 +340,7 @@ class Enemy {
     this.alive = false; this.dying = 24;
     Game.burst(this.cx, this.cy, 12, this.color, 2);
     if (this.noStats) return;
+    Game.hitStop = Math.max(Game.hitStop || 0, 3);
     Sound.play(how === 'stomp' ? 'stomp' : 'kill');
     const st = Save.data.stats;
     st.kills++; Game.run.kills++;
@@ -987,6 +992,11 @@ class Item {
       const dx = p.cx - (this.x + this.w / 2), dy = p.cy - (this.y + this.h / 2);
       const d = Math.hypot(dx, dy);
       if (d < 100) { this.x += (dx / d) * 4; this.y += (dy / d) * 4; this.phys = false; this.by = this.y; }
+    } else if ((this.kind === 'sub' || this.kind === 'bigsub') && !p.dead && !p.exiting) {
+      // La trompa de Kikin aspira los subs que pasan muy cerca.
+      const dx = p.cx - (this.x + this.w / 2), dy = p.cy - (this.y + this.h / 2);
+      const d = Math.hypot(dx, dy);
+      if (d < 30 && d > 1) { this.x += (dx / d) * 2.6; this.y += (dy / d) * 2.6; this.phys = false; this.by = this.y; }
     }
   }
   draw(ctx, cam) {

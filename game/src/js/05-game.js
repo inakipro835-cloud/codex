@@ -53,7 +53,7 @@ const Game = {
     this.bannerObj = null; this.bumps = {}; this.powerBlocks = []; this.powerIdx = 0; this.nearSign = null;
     this.peekT = 400; this.thunderT = irand(500, 900); this.flashT = 0; this.superFlash = 0; this.doorMsgT = 0;
     this.run = { subs: 0, diamonds: [false, false, false], deaths: 0, damage: 0, frames: 0, kills: 0, gems: 0 };
-    this.pin = null;
+    this.pin = null; this.hitStop = 0;
     this.abil = new Set([...(L.def.abil || []), ...Save.data.abilities]);
     this.skin = Save.data.skin;
     const sk = SKINS.find((s) => s.id === this.skin) || SKINS[0];
@@ -262,7 +262,8 @@ const Game = {
 
   superAttack(p) {
     const color = SUPER_COLOR[this.attack] || '#ffe14a';
-    Sound.play('super'); this.shake(12); vibrate(160);
+    Sound.play('super'); Sound.play('trumpet'); this.shake(12); vibrate(160);
+    p.trumpetT = 45;
     Save.data.stats.supers++;
     p.invuln = Math.max(p.invuln, 50);
     this.superFlash = 18;
@@ -472,8 +473,8 @@ const Game = {
   finishLevel() {
     const p = this.player;
     if (p.exiting || p.dead) return;
-    p.exiting = 1; p.vx = 0; p.vy = 0;
-    Sound.play('win');
+    p.exiting = 1; p.vx = 0; p.vy = 0; p.trumpetT = 50;
+    Sound.play('trumpet'); Sound.play('win');
     for (const e of this.enemies) if (e.isVerity) e.leave();
   },
 
@@ -556,6 +557,8 @@ const Game = {
     if (this.state === 'menu' && this.demo) { this.demo.x += 0.45; return; }
     if (this.state !== 'play') return;
     if (Input.pressed('pause')) { UI.pause(); return; }
+    // Mini pausa al eliminar a un enemigo para que el golpe se sienta.
+    if (this.hitStop > 0) { this.hitStop--; return; }
     if (Input.pressed('emote')) this.showPin();
     if (this.pin && ++this.pin.t > 110) this.pin = null;
     const p = this.player;

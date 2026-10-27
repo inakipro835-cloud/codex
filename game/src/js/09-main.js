@@ -5,6 +5,8 @@ function applyGraphics() {
   const c3 = document.getElementById('game3d');
   if (want && !R3D.ok) R3D.init(c3);
   R3D.active = want && R3D.ok;
+  const q = { alta: 0, media: 1, baja: 2 }[Save.data.settings.quality];
+  if (R3D.ok && q !== undefined && q !== R3D.quality) { R3D.quality = q; R3D.applyQuality(); }
   c3.style.display = R3D.active ? 'block' : 'none';
   if (R3D.active && Game.level && Game.state !== 'menu') R3D.setLevel(Game.level);
   if (R3D.active && Game.state === 'menu') R3D.L = null;
@@ -49,12 +51,17 @@ function applyGraphics() {
   Game.toMenu();
   UI.title();
 
-  let last = performance.now(), acc = 0;
+  let last = performance.now(), acc = 0, slow = 0;
   function loop(now) {
     requestAnimationFrame(loop);
     let dt = (now - last) / 1000;
     last = now;
     if (dt > 0.1) dt = 0.1;
+    // Calidad automática: si la vista 2.5D va a tirones, baja su resolución.
+    if (R3D.active && Game.state === 'play' && Save.data.settings.quality === 'auto') {
+      slow = dt > 0.026 ? slow + 1 : Math.max(0, slow - 2);
+      if (slow > 90 && R3D.quality < 2) { R3D.quality++; R3D.applyQuality(); slow = 0; }
+    }
     acc += dt;
     let steps = 0;
     while (acc >= 1 / 60 && steps < 4) {
